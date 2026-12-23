@@ -10,7 +10,6 @@
 #include <thread>
 #include <vector>
 
-#include "big_stack.h"
 #include "core/frontend.h"
 #include "core/interp.h"
 #include "core/lower.h"
@@ -171,36 +170,32 @@ int main(int argc, char **argv) {
   auto worker = [&](unsigned id) {
     fs::path work = root / std::to_string(id);
     fs::create_directory(work);
-    // The interpreter needs a deep stack for the recursion-limit programs.
-    runOnBigStack([&] {
-      for (std::uint64_t seed; (seed = next++) < first + count;) {
-        std::string text = generateProgram(seed);
-        bool skipped = false;
-        std::string trapKind;
-        std::string problem =
-            compare(text, variants, work, skipped, trapKind);
+    for (std::uint64_t seed; (seed = next++) < first + count;) {
+      std::string text = generateProgram(seed);
+      bool skipped = false;
+      std::string trapKind;
+      std::string problem =
+          compare(text, variants, work, skipped, trapKind);
 
-        std::lock_guard<std::mutex> lock(totals.mutex);
-        if (skipped) {
-          ++totals.skipped;
-          continue;
-        }
-        ++totals.ran;
-        if (!trapKind.empty())
-          ++totals.traps[trapKind];
-        if (!problem.empty()) {
-          ++totals.failed;
-          fs::path saved = keep / ("seed-" + std::to_string(seed) + ".wc");
-          if (std::FILE *f = std::fopen(saved.c_str(), "wb")) {
-            write(f, text);
-            std::fclose(f);
-          }
-          std::printf("MISMATCH seed %llu: %s\n",
-                      static_cast<unsigned long long>(seed), problem.c_str());
-        }
+      std::lock_guard<std::mutex> lock(totals.mutex);
+      if (skipped) {
+        ++totals.skipped;
+        continue;
       }
-      return 0;
-    });
+      ++totals.ran;
+      if (!trapKind.empty())
+        ++totals.traps[trapKind];
+      if (!problem.empty()) {
+        ++totals.failed;
+        fs::path saved = keep / ("seed-" + std::to_string(seed) + ".wc");
+        if (std::FILE *f = std::fopen(saved.c_str(), "wb")) {
+          write(f, text);
+          std::fclose(f);
+        }
+        std::printf("MISMATCH seed %llu: %s\n",
+                    static_cast<unsigned long long>(seed), problem.c_str());
+      }
+    }
   };
 
   std::vector<std::thread> threads;

@@ -49,8 +49,10 @@ fuzz/run.sh build-fuzz 60
 - Calls are bracketed by `enter`/`leave`; inlining keeps them.
 - Every recursive walk over syntax or types is bounded by `src/core/limits.h`.
   Hostile input gives a diagnostic, never a crash.
-- The interpreter and native runtime use 2 GiB stacks. Nested indexing at full
-  recursion depth peaks near 911 MB of interpreter stack under ASan.
+- The interpreter keeps program recursion on the heap (task, value, place and
+  frame stacks). Never make it recurse on the host for a program call or a
+  syntax node; a unit test runs the deepest recursion on a 256 KiB thread.
+- Native programs run on a 2 GiB stack.
 - Limits in `SPEC.md` section 8 are language semantics, not tuning knobs.
 - Float ops are never contracted or reassociated (`-ffp-contract=off`).
 - In `src/gen/`, never draw from the random source twice in one expression:

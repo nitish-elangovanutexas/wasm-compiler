@@ -30,9 +30,9 @@ using OutputSink = std::function<void(std::string_view)>;
 
 // Runs main. `program` must have passed the checker.
 //
-// The interpreter recurses on the host stack: up to kMaxCallDepth program
-// frames, each at most kMaxNesting syntax levels deep. The caller must provide
-// a large stack (the command line tools reserve 2 GiB of address space).
+// Program recursion lives on the heap. The host stack is used only to a depth
+// bounded by kMaxNesting (copying a nested value), so no special thread is
+// needed.
 RunResult interpret(const Program &program, const OutputSink &out,
                     const InterpOptions &options = {});
 

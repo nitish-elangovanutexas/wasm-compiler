@@ -47,12 +47,15 @@ limit.
 **Parenthesised conditions.** *Rejected:* `if x {`, which makes `x {` ambiguous
 with a struct literal and needs a context flag in the parser.
 
-**A recursive tree-walking interpreter on a big stack**
-(`src/core/interp.cpp`, `tools/big_stack.h`). It reads like the specification,
-which is what an oracle is for. *Rejected:* an explicit evaluation stack (no host
-recursion, but a state machine per node kind) and a bytecode VM (faster, and a
-second compiler that needs its own oracle). The cost: callers must supply a large
-stack, which will matter for the Emscripten build.
+**A tree-walking interpreter with an explicit stack** (`src/core/interp.cpp`). A
+task is a syntax node plus how far it has got; values, storage addresses and
+frames have stacks of their own. Program recursion is bounded by memory, not by
+the host stack, which matters in a browser. The first version recursed in C++ and
+needed a 2 GiB thread; it was easier to read, and about twice as fast (measured
+on `fib`, `sieve` and `matmul` when it was replaced). The rewrite was checked
+against it on 20000 random programs and every sample program, with no
+difference. *Rejected:* a bytecode VM, which would be a second compiler needing
+its own oracle.
 
 **SSA built directly from the AST** with Braun et al.'s algorithm
 (`src/core/lower.cpp`). *Rejected:* emitting loads and stores and then promoting
