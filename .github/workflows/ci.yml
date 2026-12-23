@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'wip/**']
   pull_request:
 
 concurrency:
@@ -26,17 +26,23 @@ jobs:
           - { name: asan-ubsan-fuzz, cxx: clang++-18, options: "-DWC_FUZZ=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo" }
     steps:
       - uses: actions/checkout@v5
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
       - name: Install toolchain
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends ninja-build clang-18 libclang-rt-18-dev \
-            llvm-18-dev libzstd-dev zlib1g-dev
+            llvm-18-dev libzstd-dev zlib1g-dev wabt
       - name: Configure
-        run: cmake -S . -B build -G Ninja -DWC_WERROR=ON -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} ${{ matrix.options }}
+        run: cmake -S . -B build -G Ninja -DWC_WERROR=ON -DWC_REQUIRE_WASM_TOOLS=ON -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} ${{ matrix.options }}
       - name: Build
         run: cmake --build build
       - name: Test
         run: ctest --test-dir build --output-on-failure -j "$(nproc)"
+      - name: Differential test the Wasm backend
+        if: matrix.name == 'gcc'
+        run: build/wc_difftest --seed 1000 --count 5000 --full --target wasm
       - name: Fuzz the front end
         if: matrix.name == 'asan-ubsan-fuzz'
         run: fuzz/run.sh build 60

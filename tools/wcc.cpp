@@ -11,6 +11,7 @@
 #include "core/passes.h"
 #include "core/verifier.h"
 #include "io.h"
+#include "wasm/emit.h"
 #ifdef WC_HAVE_LLVM
 #include "llvm/backend.h"
 #endif
@@ -32,8 +33,10 @@ const char *const kUsage =
     "  --run          run the program with the interpreter\n"
     "  --emit-ir      print the SSA IR after the passes\n"
     "  --emit-llvm    print the LLVM IR\n"
+    "  --emit-wat     print the WebAssembly module as text\n"
+    "  --emit-wasm -o OUT  write the WebAssembly module\n"
     "  --build -o OUT compile a native executable\n"
-    "options for the last three:\n"
+    "options for the modes that compile:\n"
     "  --passes=LIST  all (default), none, or some of\n"
     "                 inline,promote,constfold,cse,licm,bce,frames,dce\n"
     "  --llvm-O2      also run LLVM's -O2 pipeline (off by default)\n";
@@ -49,7 +52,8 @@ struct Options {
 std::optional<Options> parseOptions(int argc, char **argv) {
   static const char *const modes[] = {"--dump-tokens", "--dump-ast", "--check",
                                       "--run",         "--emit-ir",  "--emit-llvm",
-                                      "--build"};
+                                      "--build",       "--emit-wat",
+                                      "--emit-wasm"};
   Options options;
   for (int i = 1; i < argc; ++i) {
     std::string arg = argv[i];
@@ -76,7 +80,8 @@ std::optional<Options> parseOptions(int argc, char **argv) {
     }
   }
   if (options.mode.empty() || options.input.empty() ||
-      (options.mode == "--build") == options.output.empty())
+      (options.mode == "--build" || options.mode == "--emit-wasm") ==
+          options.output.empty())
     return std::nullopt;
   return options;
 }
@@ -122,7 +127,7 @@ int runMode(const SourceFile &source) {
   return kTrapExitCode;
 }
 
-// Front end, lowering and passes; then print the IR or hand it to LLVM.
+// Front end, lowering and passes; then print the IR or hand it to a backend.
 int compileMode(const SourceFile &source, const Options &options) {
   Diagnostics diags;
   std::optional<Program> program = analyze(source, diags);
@@ -138,6 +143,23 @@ int compileMode(const SourceFile &source, const Options &options) {
   }
   if (options.mode == "--emit-ir") {
     write(stdout, ir::print(module, &source));
+    return 0;
+  }
+  if (options.mode == "--emit-wat") {
+    write(stdout, wasm::toText(wasm::compile(module, source)));
+    return 0;
+  }
+  if (options.mode == "--emit-wasm") {
+    std::vector<std::uint8_t> bytes =
+        wasm::encode(wasm::compile(module, source));
+    std::FILE *out = std::fopen(options.output.c_str(), "wb");
+    bool ok = out && std::fwrite(bytes.data(), 1, bytes.size(), out) ==
+                         bytes.size();
+    ok = (!out || std::fclose(out) == 0) && ok;
+    if (!ok) {
+      std::fprintf(stderr, "error: cannot write %s\n", options.output.c_str());
+      return kExitUsage;
+    }
     return 0;
   }
 #ifdef WC_HAVE_LLVM

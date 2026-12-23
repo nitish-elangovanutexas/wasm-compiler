@@ -7,6 +7,10 @@ text and the exit code. `--update` rewrites the expected files; review the diff.
 The `native` suite compiles each program and runs the executable against the
 same expected files as the `run` suite, so it can never be updated. The `ir`
 suite takes extra wcc arguments from a "// wcc:" first line.
+
+The `wasm` suite compiles each program to WebAssembly, validates the module and
+runs it under Node, against the `run` suite's expected files. The `wat` suite
+checks that assembling the printed text with wat2wasm gives the emitted bytes.
 """
 import argparse
 import difflib
@@ -24,6 +28,8 @@ SUITES = {
     "diag": ("golden/diag", ["--check"]),
     "run": ("programs", ["--run"]),
     "native": ("programs", []),
+    "wasm": ("programs", []),
+    "wat": ("programs", []),
     "ir": ("golden/ir", ["--emit-ir"]),
 }
 
@@ -41,7 +47,48 @@ def combined(result):
     return out
 
 
-def actual_output(wcc, suite, arguments, source):
+def wasm_output(wcc, arguments, source, tools):
+    with tempfile.TemporaryDirectory() as directory:
+        module = pathlib.Path(directory) / (source.stem + ".wasm")
+        build = execute(
+            [wcc, "--emit-wasm", "-o", module, *arguments, source.name],
+            source.parent,
+        )
+        if build.returncode != 0:
+            return b"BUILD FAILED\n" + combined(build)
+        check = execute([tools.wasm_validate, module], directory)
+        if check.returncode != 0:
+            return b"INVALID MODULE\n" + combined(check)
+        return combined(execute([tools.node, TESTS.parent / "tools/wasm_host.mjs",
+                                 module], directory))
+
+
+def round_trip(wcc, source, tools):
+    """Returns a problem, or nothing."""
+    for passes in ("none", "all"):
+        with tempfile.TemporaryDirectory() as directory:
+            work = pathlib.Path(directory)
+            common = [f"--passes={passes}", source.name]
+            text = execute([wcc, "--emit-wat", *common], source.parent)
+            binary = execute(
+                [wcc, "--emit-wasm", "-o", work / "a.wasm", *common],
+                source.parent)
+            if text.returncode != 0 or binary.returncode != 0:
+                return "BUILD FAILED"
+            (work / "b.wat").write_bytes(text.stdout)
+            for command in ([tools.wat2wasm, "b.wat", "-o", "b.wasm"],
+                            [tools.wasm_strip, "a.wasm"]):
+                result = execute(command, work)
+                if result.returncode != 0:
+                    return combined(result).decode(errors="replace")
+            if (work / "a.wasm").read_bytes() != (work / "b.wasm").read_bytes():
+                return f"passes={passes}: the text assembles to other bytes"
+    return None
+
+
+def actual_output(wcc, suite, arguments, source, tools):
+    if suite == "wasm":
+        return wasm_output(wcc, arguments, source, tools)
     if suite == "native":
         with tempfile.TemporaryDirectory() as directory:
             program = pathlib.Path(directory) / source.stem
@@ -64,7 +111,11 @@ def main():
     parser.add_argument("--wcc", required=True, type=pathlib.Path)
     parser.add_argument("--suite", required=True, choices=sorted(SUITES))
     parser.add_argument("--update", action="store_true")
-    parser.add_argument("--passes", help="native suite: passed to wcc")
+    parser.add_argument("--passes", help="native and wasm suites: passed to wcc")
+    parser.add_argument("--node", default="node")
+    parser.add_argument("--wasm-validate", default="wasm-validate")
+    parser.add_argument("--wat2wasm", default="wat2wasm")
+    parser.add_argument("--wasm-strip", default="wasm-strip")
     parser.add_argument("--llvm-O2", action="store_true", help="native suite")
     args = parser.parse_args()
 
@@ -73,7 +124,7 @@ def main():
         arguments = arguments + ["--passes=" + args.passes]
     if args.llvm_O2:
         arguments = arguments + ["--llvm-O2"]
-    if args.update and args.suite == "native":
+    if args.update and args.suite in ("native", "wasm", "wat"):
         sys.exit("expected output comes from the interpreter; update 'run'")
     sources = sorted((TESTS / directory).glob("*.wc"))
     if not sources:
@@ -81,8 +132,15 @@ def main():
 
     failed = 0
     for source in sources:
+        if args.suite == "wat":
+            problem = round_trip(args.wcc.resolve(), source, args)
+            if problem:
+                failed += 1
+                print(f"FAIL {source.relative_to(TESTS)}: {problem[:2000]}")
+            continue
         expected_path = source.with_suffix(".out")
-        actual = actual_output(args.wcc.resolve(), args.suite, arguments, source)
+        actual = actual_output(args.wcc.resolve(), args.suite, arguments, source,
+                               args)
         if args.update:
             expected_path.write_bytes(actual)
             continue
