@@ -1,0 +1,27 @@
+fn main() {
+    var x = 1;
+    {
+        var x = x + 10;
+        print(x);
+        {
+            var x = x * 2;
+            print(x);
+        }
+    }
+    print(x);
+    var y: int;
+    if (x > 0) {
+        var x = 5;
+        y = x;
+    } else {
+        y = 0;
+    }
+    print(y);
+    var i = 0;
+    while (i < 3) {
+        var fresh: int;
+        fresh = i * i;
+        print(fresh);
+        i = i + 1;
+    }
+}

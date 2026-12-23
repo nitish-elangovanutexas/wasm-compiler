@@ -1,0 +1,77 @@
+--- stderr ---
+types.wc:13:26: error[E0401]: expected float, found int
+  13 |     var p = P { x: 1, y: 2 };
+     |                          ^
+types.wc:14:17: error[E0401]: expected int, found float
+  14 |     var a = [1, 2.0];
+     |                 ^~~
+types.wc:15:13: error[E0401]: operands of '+' have different types, int and float
+  15 |     print(i + f);
+     |             ^
+types.wc:16:13: error[E0402]: operator '+' is not defined for bool
+  16 |     print(b + b);
+     |             ^
+types.wc:17:13: error[E0402]: operator '%' is not defined for float
+  17 |     print(f % f);
+     |             ^
+types.wc:18:13: error[E0402]: operator '<' is not defined for bool
+  18 |     print(b < b);
+     |             ^
+types.wc:19:11: error[E0402]: operator '-' is not defined for bool
+  19 |     print(-b);
+     |           ^~
+types.wc:20:11: error[E0402]: operator '!' is not defined for int
+  20 |     print(!i);
+     |           ^~
+types.wc:21:11: error[E0401]: expected bool, found int
+  21 |     print(i && b);
+     |           ^
+types.wc:22:13: error[E0402]: operator '==' is not defined for P
+  22 |     print(p == p);
+     |             ^~
+types.wc:23:11: error[E0402]: cannot print a value of type P
+  23 |     print(p);
+     |           ^
+types.wc:24:11: error[E0404]: cannot index a value of type int
+  24 |     print(i[0]);
+     |           ^
+types.wc:25:13: error[E0405]: type int has no fields
+  25 |     print(i.x);
+     |             ^
+types.wc:26:16: error[E0401]: expected float, found int
+  26 |     print(half(i));
+     |                ^
+types.wc:27:11: error[E0403]: 'half' takes 1 argument, 2 given
+  27 |     print(half(1.0, 2.0));
+     |           ^~~~~~~~~~~~~~
+types.wc:28:13: error[E0407]: this call has no value
+  28 |     var v = nothing();
+     |             ^~~~~~~~~
+types.wc:29:9: error[E0408]: 'u' needs a type or an initialiser
+  29 |     var u;
+     |         ^
+types.wc:30:9: error[E0401]: expected bool, found int
+  30 |     if (i) {}
+     |         ^
+types.wc:31:12: error[E0401]: expected bool, found float
+  31 |     while (f) {}
+     |            ^
+types.wc:32:9: error[E0401]: expected int, found float
+  32 |     i = 2.0;
+     |         ^~~
+types.wc:33:15: error[E0411]: int() converts from float, found int
+  33 |     print(int(i));
+     |               ^
+types.wc:34:17: error[E0411]: float() converts from int, found float
+  34 |     print(float(f));
+     |                 ^
+types.wc:35:19: error[E0406]: field 'x' is given twice
+  35 |     p = P { x: 1, x: 2, y: 0.0 };
+     |                   ^
+types.wc:36:9: error[E0406]: missing field 'y'
+  36 |     p = P { x: 1 };
+     |         ^
+types.wc:37:12: error[E0401]: function 'main' returns nothing
+  37 |     return 1;
+     |            ^
+--- exit 1 ---

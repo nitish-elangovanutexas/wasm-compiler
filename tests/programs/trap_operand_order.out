@@ -1,0 +1,6 @@
+1
+2
+3
+--- stderr ---
+trap: integer division by zero at 10:46
+--- exit 101 ---

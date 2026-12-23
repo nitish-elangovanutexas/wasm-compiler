@@ -1,0 +1,5 @@
+--- stderr ---
+bad_main.wc:1:4: error[E0307]: 'main' takes no parameters and returns nothing
+  1 | fn main(argc: int) -> int {
+    |    ^~~~
+--- exit 1 ---

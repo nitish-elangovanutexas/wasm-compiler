@@ -1,0 +1,53 @@
+struct P { x: int, y: int }
+
+fn missing(n: int) -> int {
+    if (n > 0) {
+        return 1;
+    } else if (n < 0) {
+        return -1;
+    }
+}
+
+fn loop_only(n: int) -> int {
+    while (n > 0) {
+        return 1;
+    }
+}
+
+fn dead() -> int {
+    return 1;
+    print(2);
+}
+
+fn bare_return() -> int {
+    return;
+}
+
+fn main() {
+    var a: int;
+    if (true) {
+        a = 1;
+    }
+    print(a);
+
+    var b: int;
+    while (b > 0) {}
+
+    var c: int;
+    while (false) {
+        c = 1;
+    }
+    print(c);
+
+    var d: P;
+    d.x = 1;
+
+    var e: [int; 2];
+    e[0] = 1;
+
+    var g: int;
+    g = g + 1;
+
+    while (true) {}
+    print(1);
+}

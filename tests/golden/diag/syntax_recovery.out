@@ -1,0 +1,47 @@
+--- stderr ---
+syntax_recovery.wc:2:16: error[E0201]: expected ':', found 'int'
+  2 | struct Bad { x int }
+    |                ^~~
+syntax_recovery.wc:5:9: error[E0201]: expected identifier, found '='
+  5 |     var = 1;
+    |         ^
+syntax_recovery.wc:6:13: error[E0201]: expected an expression, found ';'
+  6 |     var y = ;
+    |             ^
+syntax_recovery.wc:7:19: error[E0201]: expected ')', found ';'
+  7 |     var z = (1 + 2;
+    |                   ^
+syntax_recovery.wc:9:5: error[E0201]: expected ';', found identifier
+  9 |     x + 1;
+    |     ^
+syntax_recovery.wc:10:5: error[E0205]: cannot assign to this expression
+  10 |     1 = 2;
+     |     ^
+syntax_recovery.wc:11:8: error[E0201]: expected '(', found identifier
+  11 |     if x > 0 { print(1); }
+     |        ^
+syntax_recovery.wc:12:33: error[E0201]: expected ']', found ';'
+  12 |     while (true) { var q = [1, 2; }
+     |                                 ^
+syntax_recovery.wc:14:17: error[E0203]: comparison operators cannot be chained
+  14 |     print(a < b < c);
+     |                 ^
+syntax_recovery.wc:15:17: error[E0206]: array length must be an integer literal from 1 to 65536
+  15 |     var r = [0; 0];
+     |                 ^
+syntax_recovery.wc:16:5: error[E0204]: only a call can be used as a statement
+  16 |     r == 2;
+     |     ^~~~~~
+syntax_recovery.wc:17:5: error[E0204]: only a call can be used as a statement
+  17 |     int(r);
+     |     ^~~~~~
+syntax_recovery.wc:19:5: error[E0201]: expected ';', found identifier
+  19 |     print(2);
+     |     ^~~~~
+syntax_recovery.wc:22:9: error[E0201]: expected identifier, found '{'
+  22 | fn two( {
+     |         ^
+syntax_recovery.wc:28:16: error[E0201]: expected an expression, found '*'
+  28 |     var s = 1 +* 2;
+     |                ^
+--- exit 1 ---

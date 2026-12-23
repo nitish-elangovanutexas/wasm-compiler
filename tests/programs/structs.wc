@@ -1,0 +1,33 @@
+struct Vec { x: float, y: float }
+struct Particle { position: Vec, velocity: Vec, alive: bool }
+
+fn add(a: Vec, b: Vec) -> Vec {
+    return Vec { x: a.x + b.x, y: a.y + b.y };
+}
+
+fn scale(a: Vec, s: float) -> Vec {
+    return Vec { x: a.x * s, y: a.y * s };
+}
+
+fn step(p: Particle, dt: float) -> Particle {
+    p.position = add(p.position, scale(p.velocity, dt));
+    p.velocity.y = p.velocity.y - 9.8 * dt;
+    p.alive = p.position.y >= 0.0;
+    return p;
+}
+
+fn main() {
+    var p = Particle {
+        position: Vec { x: 0.0, y: 0.0 },
+        velocity: Vec { x: 10.0, y: 20.0 },
+        alive: true,
+    };
+    var steps = 0;
+    while (p.alive) {
+        p = step(p, 0.125);
+        steps = steps + 1;
+    }
+    print(steps);
+    print(p.position.x);
+    print(p.position.y);
+}

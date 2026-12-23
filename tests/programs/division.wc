@@ -1,0 +1,14 @@
+// Division truncates toward zero; the remainder takes the dividend's sign.
+fn main() {
+    print(7 / 2);
+    print(-7 / 2);
+    print(7 / -2);
+    print(-7 / -2);
+    print(7 % 3);
+    print(-7 % 3);
+    print(7 % -3);
+    print(-7 % -3);
+    // Only the quotient overflows, so the remainder is fine.
+    print(-9223372036854775808 % -1);
+    print(-9223372036854775808 / 2);
+}

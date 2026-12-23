@@ -1,0 +1,9 @@
+// A constant index out of range is a run-time trap, not a compile error.
+fn main() {
+    var a = [1, 2];
+    print(0);
+    if (false) {
+        print(a[9]);
+    }
+    print(a[2]);
+}

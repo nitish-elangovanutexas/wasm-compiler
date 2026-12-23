@@ -1,0 +1,40 @@
+// Each variable is assigned on every path that reaches its use.
+fn classify(n: int) -> int {
+    var kind: int;
+    if (n < 0) {
+        kind = -1;
+    } else if (n == 0) {
+        kind = 0;
+    } else {
+        kind = 1;
+    }
+    return kind;
+}
+
+fn early(n: int) -> int {
+    var v: int;
+    if (n > 0) {
+        v = n;
+    } else {
+        return -1;
+    }
+    return v;
+}
+
+fn forever(n: int) -> int {
+    while (true) {
+        if (n > 100) {
+            return n;
+        }
+        n = n * 2;
+    }
+}
+
+fn main() {
+    print(classify(-5));
+    print(classify(0));
+    print(classify(5));
+    print(early(3));
+    print(early(-3));
+    print(forever(3));
+}

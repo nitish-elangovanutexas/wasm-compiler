@@ -1,0 +1,29 @@
+// A linked list kept in an array of structs.
+struct Node { value: int, next: int }
+
+fn main() {
+    var nodes = [Node { value: 0, next: -1 }; 10];
+    var head = -1;
+    var i = 0;
+    while (i < 10) {
+        nodes[i] = Node { value: i * 7 % 10, next: -1 };
+        // Insert keeping the list sorted by value.
+        if (head == -1 || nodes[i].value < nodes[head].value) {
+            nodes[i].next = head;
+            head = i;
+        } else {
+            var at = head;
+            while (nodes[at].next != -1 && nodes[nodes[at].next].value < nodes[i].value) {
+                at = nodes[at].next;
+            }
+            nodes[i].next = nodes[at].next;
+            nodes[at].next = i;
+        }
+        i = i + 1;
+    }
+    var at = head;
+    while (at != -1) {
+        print(nodes[at].value);
+        at = nodes[at].next;
+    }
+}

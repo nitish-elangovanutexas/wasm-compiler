@@ -1,0 +1,47 @@
+--- stderr ---
+names.wc:1:20: error[E0304]: field 'a' is already defined
+  1 | struct S { a: int, a: bool }
+    |                    ^
+names.wc:2:8: error[E0304]: struct 'S' is already defined
+  2 | struct S { b: int }
+    |        ^
+names.wc:3:15: error[E0303]: unknown type 'Missing'
+  3 | struct T { u: Missing }
+    |               ^~~~~~~
+names.wc:5:14: error[E0304]: parameter 'x' is already defined
+  5 | fn f(x: int, x: int) {}
+    |              ^
+names.wc:6:4: error[E0304]: function 'f' is already defined
+  6 | fn f() {}
+    |    ^
+names.wc:7:4: error[E0306]: 'print' is built in
+  7 | fn print() {}
+    |    ^~~~~
+names.wc:11:9: error[E0304]: 'x' is already defined in this block
+  11 |     var x = 2;
+     |         ^
+names.wc:12:11: error[E0301]: unknown variable 'y'
+  12 |     print(y);
+     |           ^
+names.wc:13:5: error[E0302]: unknown function 'g'
+  13 |     g(1);
+     |     ^
+names.wc:14:13: error[E0303]: unknown struct 'Nope'
+  14 |     var p = Nope { a: 1 };
+     |             ^~~~
+names.wc:15:12: error[E0303]: unknown type 'Missing'
+  15 |     var z: Missing;
+     |            ^~~~~~~
+names.wc:16:13: error[E0406]: missing field 'a'
+  16 |     var s = S { a: 1, c: 2 };
+     |             ^
+names.wc:16:23: error[E0305]: struct 'S' has no field 'c'
+  16 |     var s = S { a: 1, c: 2 };
+     |                       ^
+names.wc:17:13: error[E0305]: struct 'S' has no field 'd'
+  17 |     print(s.d);
+     |             ^
+names.wc:18:13: error[E0301]: unknown variable 'w'
+  18 |     var w = w;
+     |             ^
+--- exit 1 ---

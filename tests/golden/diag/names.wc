@@ -1,0 +1,19 @@
+struct S { a: int, a: bool }
+struct S { b: int }
+struct T { u: Missing }
+
+fn f(x: int, x: int) {}
+fn f() {}
+fn print() {}
+
+fn main() {
+    var x = 1;
+    var x = 2;
+    print(y);
+    g(1);
+    var p = Nope { a: 1 };
+    var z: Missing;
+    var s = S { a: 1, c: 2 };
+    print(s.d);
+    var w = w;
+}

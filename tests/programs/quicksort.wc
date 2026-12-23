@@ -1,0 +1,69 @@
+struct List { items: [int; 64], length: int }
+
+fn partition_point(list: List, low: int, high: int) -> int {
+    var pivot = list.items[high];
+    var store = low;
+    var i = low;
+    while (i < high) {
+        if (list.items[i] < pivot) {
+            store = store + 1;
+        }
+        i = i + 1;
+    }
+    return store;
+}
+
+fn partition(list: List, low: int, high: int) -> List {
+    var pivot = list.items[high];
+    var store = low;
+    var i = low;
+    while (i < high) {
+        if (list.items[i] < pivot) {
+            var t = list.items[i];
+            list.items[i] = list.items[store];
+            list.items[store] = t;
+            store = store + 1;
+        }
+        i = i + 1;
+    }
+    var last = list.items[store];
+    list.items[store] = list.items[high];
+    list.items[high] = last;
+    return list;
+}
+
+fn quicksort(list: List, low: int, high: int) -> List {
+    if (low >= high) {
+        return list;
+    }
+    var p = partition_point(list, low, high);
+    list = partition(list, low, high);
+    list = quicksort(list, low, p - 1);
+    return quicksort(list, p + 1, high);
+}
+
+fn main() {
+    var list = List { items: [0; 64], length: 64 };
+    var seed = 12345;
+    var i = 0;
+    while (i < list.length) {
+        seed = (seed * 1103515245 + 12345) % 2147483648;
+        list.items[i] = seed % 1000;
+        i = i + 1;
+    }
+    list = quicksort(list, 0, list.length - 1);
+    var sorted = true;
+    var total = 0;
+    i = 0;
+    while (i < list.length) {
+        total = total + list.items[i];
+        if (i > 0 && list.items[i - 1] > list.items[i]) {
+            sorted = false;
+        }
+        i = i + 1;
+    }
+    print(sorted);
+    print(total);
+    print(list.items[0]);
+    print(list.items[63]);
+}

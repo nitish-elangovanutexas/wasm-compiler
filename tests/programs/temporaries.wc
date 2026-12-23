@@ -1,0 +1,15 @@
+// Indexing and field access on values that are not variables.
+struct Pair { first: [int; 2], second: int }
+
+fn make(n: int) -> Pair {
+    return Pair { first: [n, n + 1], second: n * 2 };
+}
+
+fn main() {
+    print(make(5).second);
+    print(make(5).first[1]);
+    print([10, 20, 30][2]);
+    print([[1, 2], [3, 4]][1][0]);
+    print(Pair { first: [8, 9], second: 0 }.first[0]);
+    print([make(1), make(2)][1].first[0]);
+}

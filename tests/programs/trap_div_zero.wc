@@ -1,0 +1,7 @@
+fn main() {
+    var d = 3;
+    while (d > -3) {
+        print(100 / d);
+        d = d - 1;
+    }
+}

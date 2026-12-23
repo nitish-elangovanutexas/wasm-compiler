@@ -1,0 +1,6 @@
+1
+2
+3
+--- stderr ---
+trap: array index out of bounds at 5:16
+--- exit 101 ---

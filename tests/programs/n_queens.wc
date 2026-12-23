@@ -1,0 +1,28 @@
+fn solve(columns: [int; 6], row: int) -> int {
+    if (row == 6) {
+        return 1;
+    }
+    var solutions = 0;
+    var c = 0;
+    while (c < 6) {
+        var ok = true;
+        var r = 0;
+        while (r < row) {
+            var d = columns[r] - c;
+            if (d == 0 || d == row - r || d == r - row) {
+                ok = false;
+            }
+            r = r + 1;
+        }
+        if (ok) {
+            columns[row] = c;
+            solutions = solutions + solve(columns, row + 1);
+        }
+        c = c + 1;
+    }
+    return solutions;
+}
+
+fn main() {
+    print(solve([0; 6], 0));
+}

@@ -1,0 +1,15 @@
+// The right operand runs only when the left one does not decide the result.
+fn say(n: int, value: bool) -> bool {
+    print(n);
+    return value;
+}
+
+fn main() {
+    print(say(1, false) && say(2, true));
+    print(say(3, true) || say(4, true));
+    print(say(5, true) && say(6, false));
+    print(say(7, false) || say(8, true));
+    var zero = 0;
+    print(zero != 0 && 10 / zero > 1);
+    print(zero == 0 || 10 / zero > 1);
+}

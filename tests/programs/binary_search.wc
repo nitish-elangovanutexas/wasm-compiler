@@ -1,0 +1,29 @@
+fn find(a: [int; 16], key: int) -> int {
+    var low = 0;
+    var high = 15;
+    while (low <= high) {
+        var mid = low + (high - low) / 2;
+        if (a[mid] == key) {
+            return mid;
+        } else if (a[mid] < key) {
+            low = mid + 1;
+        } else {
+            high = mid - 1;
+        }
+    }
+    return -1;
+}
+
+fn main() {
+    var a = [0; 16];
+    var i = 0;
+    while (i < 16) {
+        a[i] = i * i;
+        i = i + 1;
+    }
+    print(find(a, 0));
+    print(find(a, 49));
+    print(find(a, 225));
+    print(find(a, 50));
+    print(find(a, -3));
+}

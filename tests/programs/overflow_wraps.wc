@@ -1,0 +1,10 @@
+fn main() {
+    var max = 9223372036854775807;
+    var min = -9223372036854775808;
+    print(max + 1);
+    print(min - 1);
+    print(max * 2);
+    print(-min);
+    print(min * -1);
+    print(3037000500 * 3037000500);
+}

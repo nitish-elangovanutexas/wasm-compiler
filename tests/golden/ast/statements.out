@@ -1,0 +1,88 @@
+Struct Point <1:1-1:33>
+  Field x : int <1:16-1:17>
+  Field y : int <1:24-1:25>
+Struct Path <2:1-2:49>
+  Field points : [Point; 2] <2:15-2:21>
+  Field closed : bool <2:35-2:41>
+Function length(p : Path) -> int <4:1-17:2>
+  Block <4:27-17:2>
+    VarDecl n : int <5:5-5:16>
+    If <6:5-12:6>
+      Arm <6:9-6:17>
+        Field .closed : bool <6:9-6:17>
+          Var p : Path <6:9-6:10>
+        Block <6:19-8:6>
+          Assign <7:9-7:15>
+            Var n : int <7:9-7:10>
+            Int 2 : int <7:13-7:14>
+      Arm <8:16-8:33>
+        Binary > : bool <8:16-8:33>
+          Field .x : int <8:16-8:29>
+            Index : Point <8:16-8:27>
+              Field .points : [Point; 2] <8:16-8:24>
+                Var p : Path <8:16-8:17>
+              Int 0 : int <8:25-8:26>
+          Int 0 : int <8:32-8:33>
+        Block <8:35-10:6>
+          Assign <9:9-9:15>
+            Var n : int <9:9-9:10>
+            Int 1 : int <9:13-9:14>
+      Else <10:12-12:6>
+        Block <10:12-12:6>
+          Assign <11:9-11:15>
+            Var n : int <11:9-11:10>
+            Int 0 : int <11:13-11:14>
+    While <13:5-15:6>
+      Binary > : bool <13:12-13:17>
+        Var n : int <13:12-13:13>
+        Int 5 : int <13:16-13:17>
+      Block <13:19-15:6>
+        Assign <14:9-14:19>
+          Var n : int <14:9-14:10>
+          Binary - : int <14:13-14:18>
+            Var n : int <14:13-14:14>
+            Int 1 : int <14:17-14:18>
+    Return <16:5-16:14>
+      Var n : int <16:12-16:13>
+Function nothing() -> void <19:1-21:2>
+  Block <19:14-21:2>
+    Return <20:5-20:12>
+Function main() -> void <23:1-31:2>
+  Block <23:11-31:2>
+    VarDecl path <24:5-24:74>
+      StructLit Path : Path <24:16-24:73>
+        Init points <24:23-24:29>
+          ArrayRepeat 2 : [Point; 2] <24:31-24:56>
+            StructLit Point : Point <24:32-24:52>
+              Init x <24:40-24:41>
+                Int 1 : int <24:43-24:44>
+              Init y <24:46-24:47>
+                Int 2 : int <24:49-24:50>
+        Init closed <24:58-24:64>
+          Bool false : bool <24:66-24:71>
+    Assign <25:5-25:37>
+      Field .y : int <25:5-25:21>
+        Index : Point <25:5-25:19>
+          Field .points : [Point; 2] <25:5-25:16>
+            Var path : Path <25:5-25:9>
+          Int 1 : int <25:17-25:18>
+      Call length : int <25:24-25:36>
+        Var path : Path <25:31-25:35>
+    Block <26:5-29:6>
+      VarDecl grid <27:9-27:37>
+        ArrayLit : [[int; 2]; 2] <27:20-27:36>
+          ArrayLit : [int; 2] <27:21-27:27>
+            Int 1 : int <27:22-27:23>
+            Int 2 : int <27:25-27:26>
+          ArrayLit : [int; 2] <27:29-27:35>
+            Int 3 : int <27:30-27:31>
+            Int 4 : int <27:33-27:34>
+      Assign <28:9-28:27>
+        Index : [int; 2] <28:9-28:16>
+          Var grid : [[int; 2]; 2] <28:9-28:13>
+          Int 0 : int <28:14-28:15>
+        Index : [int; 2] <28:19-28:26>
+          Var grid : [[int; 2]; 2] <28:19-28:23>
+          Int 1 : int <28:24-28:25>
+    CallStmt <30:5-30:15>
+      Call nothing : void <30:5-30:14>

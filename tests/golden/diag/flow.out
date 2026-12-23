@@ -1,0 +1,35 @@
+--- stderr ---
+flow.wc:9:1: error[E0502]: function 'missing' can reach the end without returning
+  9 | }
+    | ^
+flow.wc:15:1: error[E0502]: function 'loop_only' can reach the end without returning
+  15 | }
+     | ^
+flow.wc:19:5: error[E0503]: unreachable statement
+  19 |     print(2);
+     |     ^~~~~~~~~
+flow.wc:23:5: error[E0401]: expected a value of type int
+  23 |     return;
+     |     ^~~~~~~
+flow.wc:31:11: error[E0501]: 'a' may be used before it is assigned
+  31 |     print(a);
+     |           ^
+flow.wc:34:12: error[E0501]: 'b' may be used before it is assigned
+  34 |     while (b > 0) {}
+     |            ^
+flow.wc:40:11: error[E0501]: 'c' may be used before it is assigned
+  40 |     print(c);
+     |           ^
+flow.wc:43:5: error[E0501]: 'd' may be used before it is assigned
+  43 |     d.x = 1;
+     |     ^
+flow.wc:46:5: error[E0501]: 'e' may be used before it is assigned
+  46 |     e[0] = 1;
+     |     ^
+flow.wc:49:9: error[E0501]: 'g' may be used before it is assigned
+  49 |     g = g + 1;
+     |         ^
+flow.wc:52:5: error[E0503]: unreachable statement
+  52 |     print(1);
+     |     ^~~~~~~~~
+--- exit 1 ---

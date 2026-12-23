@@ -1,0 +1,66 @@
+struct Board { cells: [[bool; 6]; 6] }
+
+fn neighbours(b: Board, row: int, column: int) -> int {
+    var count = 0;
+    var dr = -1;
+    while (dr <= 1) {
+        var dc = -1;
+        while (dc <= 1) {
+            if (dr != 0 || dc != 0) {
+                if (b.cells[(row + dr + 6) % 6][(column + dc + 6) % 6]) {
+                    count = count + 1;
+                }
+            }
+            dc = dc + 1;
+        }
+        dr = dr + 1;
+    }
+    return count;
+}
+
+fn next(b: Board) -> Board {
+    var out = b;
+    var r = 0;
+    while (r < 6) {
+        var c = 0;
+        while (c < 6) {
+            var n = neighbours(b, r, c);
+            out.cells[r][c] = n == 3 || (n == 2 && b.cells[r][c]);
+            c = c + 1;
+        }
+        r = r + 1;
+    }
+    return out;
+}
+
+fn population(b: Board) -> int {
+    var total = 0;
+    var r = 0;
+    while (r < 6) {
+        var c = 0;
+        while (c < 6) {
+            if (b.cells[r][c]) {
+                total = total + r * 10 + c;
+            }
+            c = c + 1;
+        }
+        r = r + 1;
+    }
+    return total;
+}
+
+fn main() {
+    var b = Board { cells: [[false; 6]; 6] };
+    // A glider.
+    b.cells[0][1] = true;
+    b.cells[1][2] = true;
+    b.cells[2][0] = true;
+    b.cells[2][1] = true;
+    b.cells[2][2] = true;
+    var generation = 0;
+    while (generation < 8) {
+        print(population(b));
+        b = next(b);
+        generation = generation + 1;
+    }
+}

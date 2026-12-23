@@ -1,0 +1,5 @@
+--- stderr ---
+unclosed.wc:5:1: error[E0201]: expected '}', found 'fn'
+  5 | fn next() {}
+    | ^~
+--- exit 1 ---

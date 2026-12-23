@@ -1,0 +1,38 @@
+struct P { x: int, y: float }
+
+fn half(x: float) -> float {
+    return x / 2.0;
+}
+
+fn nothing() {}
+
+fn main() {
+    var i = 1;
+    var f = 1.0;
+    var b = true;
+    var p = P { x: 1, y: 2 };
+    var a = [1, 2.0];
+    print(i + f);
+    print(b + b);
+    print(f % f);
+    print(b < b);
+    print(-b);
+    print(!i);
+    print(i && b);
+    print(p == p);
+    print(p);
+    print(i[0]);
+    print(i.x);
+    print(half(i));
+    print(half(1.0, 2.0));
+    var v = nothing();
+    var u;
+    if (i) {}
+    while (f) {}
+    i = 2.0;
+    print(int(i));
+    print(float(f));
+    p = P { x: 1, x: 2, y: 0.0 };
+    p = P { x: 1 };
+    return 1;
+}

@@ -1,0 +1,8 @@
+struct Grid { rows: [[int; 3]; 3] }
+
+fn main() {
+    var g = Grid { rows: [[7; 3]; 3] };
+    var column = 0 - 1;
+    print(g.rows[2][2]);
+    print(g.rows[1][column]);
+}

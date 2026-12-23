@@ -1,0 +1,6 @@
+struct A { b: B }
+struct B { a: [A; 2] }
+struct C { c: C }
+struct Big { data: [[int; 65536]; 2] }
+
+fn main() {}
