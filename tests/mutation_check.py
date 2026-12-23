@@ -79,7 +79,7 @@ def check(name, count, work):
         if result.returncode != 0:
             sys.exit(f"{name}: build failed\n{result.stdout}{result.stderr}")
     result = run([build / "wc_difftest", "--seed", "1", "--count", str(count),
-                  "--full", "--keep", build])
+                  "--full", "--target", "native", "--keep", build])
     found = result.stdout.count("MISMATCH")
     print(f"{name}: {found} of {count} programs expose it", flush=True)
     return found > 0

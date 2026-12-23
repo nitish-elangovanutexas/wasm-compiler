@@ -1,0 +1,45 @@
+# A long differential run of the Wasm backend: 100000 random programs, each
+# built with no passes, every pass alone and all passes, validated and compared
+# with the interpreter. Start it with `gh workflow run differential`.
+name: differential
+
+on:
+  workflow_dispatch:
+    inputs:
+      first:
+        description: First seed
+        default: "1000000"
+
+permissions:
+  contents: read
+
+jobs:
+  wasm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ninja-build wabt
+      - name: Build
+        run: |
+          cmake -S . -B build -G Ninja -DWC_LLVM=OFF
+          cmake --build build --target wc_difftest
+      - name: Compare
+        run: |
+          build/wc_difftest --seed $(( ${{ inputs.first }} + ${{ matrix.shard }} * 25000 )) \
+            --count 25000 --full --target wasm --keep failures
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: failures-${{ matrix.shard }}
+          path: failures
