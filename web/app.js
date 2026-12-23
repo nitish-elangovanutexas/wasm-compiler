@@ -385,10 +385,15 @@ function setSource(text) {
   compileSoon();
 }
 
+let loads = 0;
 async function loadExample(file) {
-  const response = await fetch(`examples/${file}`);
-  setSource(await response.text());
+  const load = ++loads;
+  delete document.body.dataset.example;
+  const text = await (await fetch(`examples/${file}`)).text();
+  if (load !== loads) return; // Another one was chosen meanwhile.
+  setSource(text);
   history.replaceState(null, '', `#${file.replace(/\.wc$/, '')}`);
+  document.body.dataset.example = file;
 }
 
 // ---- Wiring ----

@@ -142,7 +142,9 @@ async function chooseExample(file) {
     list.value = ${js(file)};
     list.dispatchEvent(new Event('change'));
   })()`);
-  await until(`document.getElementById('source').value === ${js(text)}`, file);
+  // Set once the page has put the example in the editor: not before, even when
+  // it was already there, or the load could end a run started meanwhile.
+  await until(`document.body.dataset.example === ${js(file)}`, file);
   return text;
 }
 
@@ -216,7 +218,7 @@ try {
   });
   await command('Page.navigate', { url: base });
   await until(`document.body?.dataset.state === 'ready' &&
-               document.getElementById('source').value !== ''`, 'the page to load');
+               document.body.dataset.example !== undefined`, 'the page to load');
 
   const examples = JSON.parse(readFileSync(join(site, 'examples', 'index.json'), 'utf8'));
   for (const { file, expect } of examples) {
