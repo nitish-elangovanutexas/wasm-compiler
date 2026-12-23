@@ -276,6 +276,20 @@ int main(int argc, char **argv) {
     return usage();
   const fs::path root = pattern;
 
+  // Say so once, rather than report every program as a mismatch.
+  if (wasm) {
+    for (const std::string &tool : {tools.node, tools.validate}) {
+      if (!tool.empty() && runProcess({tool, "--version"}, "/dev/null",
+                                      "/dev/null", kTimeoutSeconds) != 0) {
+        std::fprintf(stderr,
+                     "error: cannot run '%s', which the Wasm variants need; "
+                     "use --target native\n",
+                     tool.c_str());
+        return 2;
+      }
+    }
+  }
+  fs::create_directories(keep);
   const std::vector<Variant> variants = makeVariants(native, wasm, full);
   Totals totals;
   std::atomic<std::uint64_t> next{first};
