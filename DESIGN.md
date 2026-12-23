@@ -33,6 +33,11 @@ Golden tests for every stage, a suite of sample programs with expected output, a
 | Dec 30-Jan 5 | SSA IR, LLVM native code, first optimization passes |
 | Jan 6-11 | Wasm emitter, playground, fuzzing, benchmarks, README |
 
+Change from the first plan: front-end fuzzing, the native benchmarks and the
+README moved from the third milestone into the first two, so that each part is
+tested and measured when it lands. The third keeps the Wasm emitter, the
+playground and their tests. Exact language semantics are in `SPEC.md`.
+
 ## Measurements to publish
 
 Runtime speedup from each pass with LLVM optimization off, comparison with LLVM -O2, compile time, and the number of fuzzed programs checked.
