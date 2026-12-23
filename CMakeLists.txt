@@ -18,6 +18,8 @@ add_library(wc_warnings INTERFACE)
 target_compile_options(wc_warnings INTERFACE
   -Wall -Wextra -Wpedantic -Wshadow -Wnon-virtual-dtor -Wimplicit-fallthrough
   $<$<BOOL:${WC_WERROR}>:-Werror>)
+# SPEC.md section 7: every float operation is rounded on its own.
+target_compile_options(wc_warnings INTERFACE -ffp-contract=off)
 
 add_library(wc_flags INTERFACE)
 target_link_libraries(wc_flags INTERFACE wc_warnings)
@@ -30,6 +32,9 @@ endif()
 # The core library: no LLVM and no operating-system dependency, so that it can
 # later be built with Emscripten.
 add_library(wc_core STATIC
+  src/core/diagnostic.cpp
+  src/core/lexer.cpp
+  src/core/source.cpp
   src/runtime/shared.cpp)
 target_include_directories(wc_core PUBLIC src)
 target_link_libraries(wc_core PUBLIC wc_flags)
@@ -41,3 +46,4 @@ add_executable(wc_unit_tests
   tests/unit/format_test.cpp)
 target_link_libraries(wc_unit_tests PRIVATE wc_core)
 add_test(NAME unit COMMAND wc_unit_tests)
+
