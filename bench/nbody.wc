@@ -1,0 +1,42 @@
+// Gravitating bodies: float arithmetic over an array of structs.
+struct Body { x: float, y: float, vx: float, vy: float, mass: float }
+
+fn main() {
+    var bodies = [Body { x: 0.0, y: 0.0, vx: 0.0, vy: 0.0, mass: 1.0 }; 8];
+    var i = 0;
+    while (i < 8) {
+        bodies[i].x = float(i * i % 7) - 3.0;
+        bodies[i].y = float(i * 3 % 5) - 2.0;
+        bodies[i].mass = 1.0 + float(i) / 8.0;
+        i = i + 1;
+    }
+    var dt = 0.001;
+    var step = 0;
+    while (step < 2000000) {
+        i = 0;
+        while (i < 8) {
+            var j = 0;
+            while (j < 8) {
+                if (i != j) {
+                    var dx = bodies[j].x - bodies[i].x;
+                    var dy = bodies[j].y - bodies[i].y;
+                    var d2 = dx * dx + dy * dy + 0.1;
+                    var f = bodies[j].mass / (d2 * d2);
+                    bodies[i].vx = bodies[i].vx + dt * f * dx;
+                    bodies[i].vy = bodies[i].vy + dt * f * dy;
+                }
+                j = j + 1;
+            }
+            i = i + 1;
+        }
+        i = 0;
+        while (i < 8) {
+            bodies[i].x = bodies[i].x + dt * bodies[i].vx;
+            bodies[i].y = bodies[i].y + dt * bodies[i].vy;
+            i = i + 1;
+        }
+        step = step + 1;
+    }
+    print(bodies[0].x);
+    print(bodies[7].y);
+}
