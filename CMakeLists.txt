@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(wc LANGUAGES CXX)
+project(wc LANGUAGES C CXX) # C: LLVM's package files probe with it.
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -9,6 +9,7 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
 
+option(WC_LLVM "Build the native backend (needs LLVM 18)" ON)
 option(WC_WERROR "Treat warnings as errors" OFF)
 option(WC_SANITIZE "Build with AddressSanitizer and UBSan" OFF)
 option(WC_FUZZ "Build the libFuzzer targets (needs Clang; implies WC_SANITIZE)" OFF)
@@ -65,6 +66,29 @@ find_package(Threads REQUIRED)
 add_executable(wcc tools/wcc.cpp)
 target_link_libraries(wcc PRIVATE wc_core Threads::Threads)
 
+if(WC_LLVM)
+  # LLVM only accepts an exact major.minor request, so check the major here.
+  find_package(LLVM REQUIRED CONFIG HINTS /usr/lib/llvm-18)
+  if(NOT LLVM_VERSION_MAJOR EQUAL 18)
+    message(FATAL_ERROR "LLVM 18 is required, found ${LLVM_PACKAGE_VERSION}")
+  endif()
+
+  # Linked into compiled programs: always optimised, never instrumented.
+  add_library(wc_runtime STATIC src/runtime/native.cpp src/runtime/shared.cpp)
+  target_include_directories(wc_runtime PRIVATE src)
+  target_link_libraries(wc_runtime PRIVATE wc_warnings)
+  target_compile_options(wc_runtime PRIVATE -O2)
+
+  add_library(wc_llvm STATIC src/llvm/backend.cpp)
+  target_include_directories(wc_llvm SYSTEM PRIVATE ${LLVM_INCLUDE_DIRS})
+  separate_arguments(llvm_definitions NATIVE_COMMAND ${LLVM_DEFINITIONS})
+  target_compile_definitions(wc_llvm PRIVATE ${llvm_definitions}
+    WC_LINKER="${CMAKE_CXX_COMPILER}"
+    WC_RUNTIME_LIBRARY="$<TARGET_FILE:wc_runtime>")
+  target_link_libraries(wc_llvm PUBLIC wc_core PRIVATE LLVM)
+  add_dependencies(wc_llvm wc_runtime)
+
+endif()
 
 if(WC_FUZZ)
   add_executable(fuzz_frontend fuzz/fuzz_frontend.cpp)
