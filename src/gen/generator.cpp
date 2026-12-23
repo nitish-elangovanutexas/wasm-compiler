@@ -49,6 +49,8 @@ struct Place {
   std::vector<Step> steps;
 };
 
+// C++ leaves the evaluation order of operands and arguments unspecified, so no
+// expression here may draw from the random source twice.
 class Generator {
 public:
   explicit Generator(std::uint64_t seed) : rng_(seed) {}
@@ -98,8 +100,10 @@ private:
     arrayOf(kInt, 1 + below(5));
     if (chance(50))
       arrayOf(kFloat, 1 + below(4));
-    if (chance(40))
-      arrayOf(arrayOf(kInt, 1 + below(3)), 1 + below(3));
+    if (chance(40)) {
+      int inner = arrayOf(kInt, 1 + below(3));
+      arrayOf(inner, 1 + below(3));
+    }
     int structs = below(3);
     for (int s = 0; s < structs; ++s) {
       Ty t{Ty::Struct, -1, 0, {}, "S" + std::to_string(s), 0};
@@ -198,7 +202,9 @@ private:
         "1e-7", "1e21", "9223372036854775807.0"};
     if (chance(30))
       return pick(edges);
-    return std::to_string(below(200) - 50) + "." + std::to_string(below(100));
+    std::string whole = std::to_string(below(200) - 50);
+    std::string fraction = std::to_string(below(100));
+    return whole + "." + fraction;
   }
 
   // A call to an earlier function returning `type`, if one is affordable.
@@ -263,8 +269,10 @@ private:
       return "int(" + expression(kFloat, depth - 1) + ")";
     case 2: {
       // Constant subtree, for constant folding.
-      return "(" + intLiteral() + " * " + intLiteral() + " + " + intLiteral() +
-             ")";
+      std::string a = intLiteral();
+      std::string b = intLiteral();
+      std::string c = intLiteral();
+      return "(" + a + " * " + b + " + " + c + ")";
     }
     case 3:
     case 4: {
