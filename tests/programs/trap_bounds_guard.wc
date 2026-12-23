@@ -1,0 +1,13 @@
+// The guard is on a different value than the index.
+fn get(xs: [int; 4], i: int, j: int) -> int {
+    if (i >= 0 && i < 4) {
+        return xs[j];
+    }
+    return 0;
+}
+
+fn main() {
+    var xs = [1, 2, 3, 4];
+    print(get(xs, 3, 3));
+    print(get(xs, 2, -1));
+}

@@ -61,6 +61,7 @@ struct Instr {
   std::uint32_t index = 0;    // Param, SlotAddr, FieldAddr, Call.
   std::uint64_t words = 0;    // Enter, Leave.
   std::uint32_t offset = 0;   // Source position of a possible trap.
+  bool proven = false; // ElemAddr: the index is known to be in range here.
   std::vector<BasicBlock *> targets;  // Br, CondBr.
   std::vector<BasicBlock *> incoming; // Phi, parallel to operands.
   BasicBlock *parent = nullptr;

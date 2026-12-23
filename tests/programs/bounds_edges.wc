@@ -1,0 +1,43 @@
+// Indices right at the edges of what bounds-check elimination can prove. Every
+// access here is in range.
+fn pick(xs: [int; 8], i: int) -> int {
+    if (i >= 0 && i < 8) {
+        return xs[i];
+    }
+    if (!(i < 0 || i > 7)) {
+        return xs[i];
+    }
+    return -1;
+}
+
+fn main() {
+    var xs = [0; 8];
+    var i = 0;
+    while (i <= 7) {
+        xs[i] = i * i;
+        i = i + 1;
+    }
+    var j = 7;
+    while (j >= 0) {
+        print(xs[j] + xs[7 - j]);
+        j = j - 1;
+    }
+    var k = 1;
+    while (k < 8) {
+        xs[k] = xs[k] + xs[k - 1];
+        k = k + 2;
+    }
+    var m = 0;
+    while (m != 8) {
+        print(xs[m]);
+        m = m + 1;
+    }
+    print(pick(xs, -1) + pick(xs, 0) + pick(xs, 7) + pick(xs, 8));
+    var r = -100;
+    var sum = 0;
+    while (r < 100) {
+        sum = sum + xs[(r % 8 + 8) % 8] + xs[(r % 4) + 3];
+        r = r + 7;
+    }
+    print(sum);
+}

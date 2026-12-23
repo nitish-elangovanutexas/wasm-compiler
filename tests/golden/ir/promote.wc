@@ -1,0 +1,14 @@
+// wcc: --passes=promote,dce
+struct V { x: int, y: int }
+
+fn main() {
+    var v = V { x: 1, y: 2 };
+    var i = 0;
+    while (i < 3) {
+        v = V { x: v.y, y: v.x + i };
+        i = i + 1;
+    }
+    var table = [v; 2];
+    print(table[i % 2].x);
+    print(v.y);
+}

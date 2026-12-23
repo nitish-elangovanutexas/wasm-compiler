@@ -30,6 +30,16 @@ MUTANTS = {
         "return i.op != Opcode::Load || !loopWritesMemory;",
         "return true || loopWritesMemory;",
     ),
+    "bce-off-by-one": (
+        "src/core/bce.cpp",
+        "if (!r.empty() && r.lo >= 0 && r.hi < length) {",
+        "if (!r.empty() && r.lo >= 0 && r.hi <= length) {",
+    ),
+    "promote-never-spills": (
+        "src/core/promote.cpp",
+        "    if (variableAt(address) != kNone)\n      storeObject(",
+        "    if (false)\n      storeObject(",
+    ),
     "inline-drops-depth-check": (
         "src/core/inline.cpp",
         "  ir::removeUnreachableBlocks(caller);\n}",

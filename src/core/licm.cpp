@@ -117,7 +117,9 @@ void makePreheader(ir::Function &f, const Loop &loop) {
 }
 
 bool movable(const Instr &i, bool loopWritesMemory) {
-  if (i.op == Opcode::Phi || ir::mayTrap(i) || ir::hasSideEffects(i))
+  // A proven address was proven where it stands; elsewhere it may be out of
+  // range.
+  if (i.op == Opcode::Phi || i.proven || ir::mayTrap(i) || ir::hasSideEffects(i))
     return false;
   return i.op != Opcode::Load || !loopWritesMemory;
 }

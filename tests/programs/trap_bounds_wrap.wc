@@ -1,0 +1,14 @@
+// The index computation wraps: it must not be treated as growing.
+fn main() {
+    var xs = [7; 4];
+    var i = 9223372036854775806;
+    var n = 0;
+    while (n < 4) {
+        if (i > 0) {
+            print(xs[i - 9223372036854775804]);
+        }
+        print(xs[i % 4]);
+        i = i + 1;
+        n = n + 1;
+    }
+}

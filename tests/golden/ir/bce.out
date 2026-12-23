@@ -1,0 +1,175 @@
+function @f([int; 10], int) -> void frame 14 {
+  slot $0 : [int; 10]
+b0:
+  %0 = param 0 : &[int; 10]
+  %1 = slot.addr $0 : &[int; 10]
+  copy %1, %0
+  %2 = param 1 : int
+  %3 = const 0 : int
+  br b1
+b1:  ; preds b0 b2
+  %4 = phi [%3, b0], [%16, b2] : int
+  %5 = const 10 : int
+  %6 = lt %4, %5 : bool
+  condbr %6, b2, b3
+b2:  ; preds b1
+  %7 = slot.addr $0 : &[int; 10]
+  %8 = elem.addr %7, %4 in-bounds : &int @5:17
+  %9 = load %8 : int
+  print %9
+  %10 = slot.addr $0 : &[int; 10]
+  %11 = const 9 : int
+  %12 = sub %11, %4 : int
+  %13 = elem.addr %10, %12 in-bounds : &int @6:17
+  %14 = load %13 : int
+  print %14
+  %15 = const 1 : int
+  %16 = add %4, %15 : int
+  br b1
+b3:  ; preds b1
+  %17 = slot.addr $0 : &[int; 10]
+  %18 = elem.addr %17, %2 : &int @9:13
+  %19 = load %18 : int
+  print %19
+  %20 = slot.addr $0 : &[int; 10]
+  %21 = elem.addr %20, %2 in-bounds : &int @10:13
+  %22 = load %21 : int
+  print %22
+  %23 = const 0 : int
+  %24 = ge %2, %23 : bool
+  %25 = const false : bool
+  condbr %24, b4, b5
+b4:  ; preds b3
+  %26 = const 9 : int
+  %27 = lt %2, %26 : bool
+  br b5
+b5:  ; preds b3 b4
+  %28 = phi [%25, b3], [%27, b4] : bool
+  condbr %28, b6, b7
+b6:  ; preds b5
+  %29 = slot.addr $0 : &[int; 10]
+  %30 = const 1 : int
+  %31 = add %2, %30 : int
+  %32 = elem.addr %29, %31 in-bounds : &int @12:17
+  %33 = load %32 : int
+  print %33
+  %34 = slot.addr $0 : &[int; 10]
+  %35 = const 2 : int
+  %36 = add %2, %35 : int
+  %37 = elem.addr %34, %36 : &int @13:17
+  %38 = load %37 : int
+  print %38
+  br b8
+b7:  ; preds b5
+  br b8
+b8:  ; preds b6 b7
+  %39 = const 0 : int
+  br b9
+b9:  ; preds b8 b10
+  %40 = phi [%39, b8], [%47, b10] : int
+  %41 = const 10 : int
+  %42 = le %40, %41 : bool
+  condbr %42, b10, b11
+b10:  ; preds b9
+  %43 = slot.addr $0 : &[int; 10]
+  %44 = elem.addr %43, %40 : &int @17:17
+  %45 = load %44 : int
+  print %45
+  %46 = const 1 : int
+  %47 = add %40, %46 : int
+  br b9
+b11:  ; preds b9
+  %48 = const 0 : int
+  br b12
+b12:  ; preds b11 b13
+  %49 = phi [%48, b11], [%60, b13] : int
+  %50 = lt %49, %2 : bool
+  condbr %50, b13, b14
+b13:  ; preds b12
+  %51 = slot.addr $0 : &[int; 10]
+  %52 = const 10 : int
+  %53 = srem %49, %52 : int @22:20
+  %54 = elem.addr %51, %53 in-bounds : &int @22:17
+  %55 = load %54 : int
+  print %55
+  %56 = slot.addr $0 : &[int; 10]
+  %57 = elem.addr %56, %49 in-bounds : &int @23:17
+  %58 = load %57 : int
+  print %58
+  %59 = const 1 : int
+  %60 = add %49, %59 : int
+  br b12
+b14:  ; preds b12
+  ret
+}
+
+function @g([int; 10], int) -> void frame 13 {
+  slot $0 : [int; 10]
+b0:
+  %0 = param 0 : &[int; 10]
+  %1 = slot.addr $0 : &[int; 10]
+  copy %1, %0
+  %2 = param 1 : int
+  %3 = const 0 : int
+  br b1
+b1:  ; preds b0 b2
+  %4 = phi [%3, b0], [%10, b2] : int
+  %5 = lt %4, %2 : bool
+  condbr %5, b2, b3
+b2:  ; preds b1
+  %6 = slot.addr $0 : &[int; 10]
+  %7 = elem.addr %6, %4 : &int @32:17
+  %8 = load %7 : int
+  print %8
+  %9 = const 1 : int
+  %10 = add %4, %9 : int
+  br b1
+b3:  ; preds b1
+  %11 = const 10 : int
+  %12 = le %2, %11 : bool
+  condbr %12, b4, b5
+b4:  ; preds b3
+  %13 = const 0 : int
+  br b6
+b5:  ; preds b3
+  br b9
+b6:  ; preds b4 b7
+  %14 = phi [%13, b4], [%20, b7] : int
+  %15 = lt %14, %2 : bool
+  condbr %15, b7, b8
+b7:  ; preds b6
+  %16 = slot.addr $0 : &[int; 10]
+  %17 = elem.addr %16, %14 in-bounds : &int @38:21
+  %18 = load %17 : int
+  print %18
+  %19 = const 1 : int
+  %20 = add %14, %19 : int
+  br b6
+b8:  ; preds b6
+  br b9
+b9:  ; preds b5 b8
+  ret
+}
+
+function @main() -> void frame 20 {
+  slot $0 : [int; 10]
+  slot $1 : [int; 10]
+b0:
+  %0 = const 1 : int
+  %1 = slot.addr $0 : &[int; 10]
+  splat %1, %0
+  %2 = slot.addr $0 : &[int; 10]
+  %3 = const 3 : int
+  enter 14 @45:5
+  call @f(%2, %3)
+  leave 14
+  %4 = const 1 : int
+  %5 = slot.addr $1 : &[int; 10]
+  splat %5, %4
+  %6 = slot.addr $1 : &[int; 10]
+  %7 = const 3 : int
+  enter 13 @46:5
+  call @g(%6, %7)
+  leave 13
+  ret
+}

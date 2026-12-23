@@ -438,9 +438,89 @@ private:
     multiplier_ = outer;
   }
 
+  // A loop or guard whose counter indexes an array: what bounds-check
+  // elimination acts on. Programs with hazards are sometimes off by one.
+  void walk() {
+    std::vector<std::size_t> arrays;
+    for (std::size_t i = 0; i < scope_.size(); ++i)
+      if (ty(scope_[i].type).kind == Ty::Array &&
+          ty(ty(scope_[i].type).element).words == 1 &&
+          ty(ty(scope_[i].type).element).kind <= Ty::Bool)
+        arrays.push_back(i);
+    if (arrays.empty())
+      return print();
+    const Var array = scope_[pick(arrays)];
+    const Ty t = ty(array.type);
+    bool sloppy = below(1000) < hazard_ * 3;
+    int shape = below(5);
+    std::string n = std::to_string(t.length);
+    std::string k = freshName("k");
+
+    std::string limit = n;
+    if (shape == 3) {
+      // A limit known only at run time, but never above the length.
+      limit = freshName("m");
+      std::string value = expression(kInt, 2);
+      std::string above = std::to_string(t.length + 1);
+      line("var " + limit + " = ((" + value + ") % " + above + " + " + above +
+           ") % " + above + ";");
+      scope_.push_back({limit, kInt, false});
+    }
+
+    std::string condition, step = k + " + 1", start = "0";
+    std::vector<std::string> indices = {k};
+    switch (shape) {
+    case 0:
+    case 3:
+      condition = k + (sloppy ? " <= " : " < ") + limit;
+      indices.push_back(n + " - 1 - " + k);
+      break;
+    case 1: // Downwards.
+      start = sloppy ? n : n + " - 1";
+      condition = k + " >= 0";
+      step = k + " - 1";
+      break;
+    case 2: // Neighbours.
+      condition = k + " < " + n + (sloppy ? "" : " - 1");
+      indices.push_back(k + " + 1");
+      step = k + " + " + std::to_string(1 + below(2));
+      break;
+    default: // A guard instead of a loop.
+      start = expression(kInt, 2);
+      condition = k + " >= 0 && " + k + (sloppy ? " <= " : " < ") + n;
+      break;
+    }
+
+    line("var " + k + " = " + start + ";");
+    scope_.push_back({k, kInt, false});
+    bool loop = shape != 4;
+    line(std::string(loop ? "while" : "if") + " (" + condition + ") {");
+    std::uint64_t outer = multiplier_;
+    if (loop)
+      multiplier_ *= static_cast<std::uint64_t>(t.length);
+    spent_ += multiplier_ * 4;
+    ++indent_;
+    for (int i = 1 + below(3); i > 0; --i) {
+      std::string element = array.name + "[" + pick(indices) + "]";
+      if (array.assignable && chance(50)) {
+        std::string value = expression(t.element, 2);
+        line(element + " = " + value + ";");
+      } else {
+        line("print(" + element + ");");
+      }
+    }
+    if (loop)
+      line(k + " = " + step + ";");
+    --indent_;
+    line("}");
+    multiplier_ = outer;
+  }
+
   void statement(int nesting) {
     spent_ += multiplier_;
-    int choice = below(20);
+    int choice = below(22);
+    if (choice >= 20 && multiplier_ < 40)
+      return walk();
     if (choice < 4)
       return declare(anyType());
     if (choice < 9)

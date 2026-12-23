@@ -178,6 +178,8 @@ bool mayTrap(const Instr &i) {
     return !(constant(d) && d->intValue != 0); // x % -1 is 0, never a trap.
   }
   case Opcode::ElemAddr: {
+    if (i.proven)
+      return false;
     const Instr *index = i.operands[1];
     std::int64_t length = i.operands[0]->type->length;
     return !(constant(index) && index->intValue >= 0 &&
@@ -307,6 +309,8 @@ private:
       }
       if (i.op == Opcode::FieldAddr)
         out_ += ", " + std::to_string(i.index);
+      if (i.proven)
+        out_ += " in-bounds";
       for (const BasicBlock *t : i.targets) {
         out_ += (first ? " " : ", ") + label(t);
         first = false;
@@ -319,7 +323,8 @@ private:
       out_ += " : " + i.type->name;
     else if (i.kind == ResultKind::Address)
       out_ += " : &" + i.type->name;
-    if (source_ && (i.op == Opcode::SDiv || i.op == Opcode::SRem ||
+    // Offset 0 marks an address a pass made up: no source, and it cannot trap.
+    if (source_ && i.offset && (i.op == Opcode::SDiv || i.op == Opcode::SRem ||
                     i.op == Opcode::ElemAddr || i.op == Opcode::Enter)) {
       LineColumn at = source_->locate(i.offset);
       out_ += " @" + std::to_string(at.line) + ":" + std::to_string(at.column);
