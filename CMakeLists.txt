@@ -33,7 +33,9 @@ endif()
 # later be built with Emscripten.
 add_library(wc_core STATIC
   src/core/ast_printer.cpp
+  src/core/checker.cpp
   src/core/diagnostic.cpp
+  src/core/frontend.cpp
   src/core/lexer.cpp
   src/core/parser.cpp
   src/core/source.cpp
