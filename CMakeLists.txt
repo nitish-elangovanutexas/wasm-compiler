@@ -11,6 +11,10 @@ endif()
 
 option(WC_WERROR "Treat warnings as errors" OFF)
 option(WC_SANITIZE "Build with AddressSanitizer and UBSan" OFF)
+option(WC_FUZZ "Build the libFuzzer targets (needs Clang; implies WC_SANITIZE)" OFF)
+if(WC_FUZZ)
+  set(WC_SANITIZE ON)
+endif()
 
 # Warnings and instrumentation shared by every target except the native runtime,
 # which is linked into user programs and so must not need sanitizer libraries.
@@ -27,6 +31,9 @@ if(WC_SANITIZE)
   target_compile_options(wc_flags INTERFACE
     -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -g)
   target_link_options(wc_flags INTERFACE -fsanitize=address,undefined)
+endif()
+if(WC_FUZZ)
+  target_compile_options(wc_flags INTERFACE -fsanitize=fuzzer-no-link)
 endif()
 
 # The core library: no LLVM and no operating-system dependency, so that it can
@@ -47,6 +54,12 @@ target_link_libraries(wc_core PUBLIC wc_flags)
 find_package(Threads REQUIRED)
 add_executable(wcc tools/wcc.cpp)
 target_link_libraries(wcc PRIVATE wc_core Threads::Threads)
+
+if(WC_FUZZ)
+  add_executable(fuzz_frontend fuzz/fuzz_frontend.cpp)
+  target_link_libraries(fuzz_frontend PRIVATE wc_core)
+  target_link_options(fuzz_frontend PRIVATE -fsanitize=fuzzer)
+endif()
 
 enable_testing()
 
