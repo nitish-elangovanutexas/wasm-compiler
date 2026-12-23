@@ -40,6 +40,11 @@ MUTANTS = {
         "    if (variableAt(address) != kNone)\n      storeObject(",
         "    if (false)\n      storeObject(",
     ),
+    "frames-trusts-recursion": (
+        "src/core/frames.cpp",
+        "        atEntry_[i] = kUnbounded;",
+        "        atEntry_[i] = Level{};",
+    ),
     "inline-drops-depth-check": (
         "src/core/inline.cpp",
         "  ir::removeUnreachableBlocks(caller);\n}",

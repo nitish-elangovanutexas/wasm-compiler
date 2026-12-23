@@ -240,6 +240,7 @@ private:
                    isAddress(ops[1]) == element->isAggregate());
     }
     case Opcode::Enter:
+    case Opcode::Check:
     case Opcode::Leave:
       return check(count(0) && i.kind == ResultKind::None);
     case Opcode::Call: {

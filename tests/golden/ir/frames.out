@@ -1,0 +1,234 @@
+function @leaf(int) -> int frame 1 {
+b0:
+  %0 = param 0 : int
+  %1 = const 1 : int
+  %2 = add %0, %1 : int
+  ret %2
+}
+
+function @plain(int) -> int frame 3 {
+b0:
+  %0 = param 0 : int
+  %1 = const 0 : int
+  %2 = const 0 : int
+  br b1
+b1:  ; preds b0 b4
+  %3 = phi [%1, b0], [%8, b4] : int
+  %4 = phi [%2, b0], [%6, b4] : int
+  %5 = lt %3, %0 : bool
+  condbr %5, b2, b3
+b2:  ; preds b1
+  br b45
+b3:  ; preds b1
+  ret %4
+b4:  ; preds b5
+  %6 = add %11, %10 : int
+  %7 = const 1 : int
+  %8 = add %3, %7 : int
+  br b1
+b5:  ; preds b6
+  %9 = const 1 : int
+  %10 = add %4, %9 : int
+  br b4
+b6:  ; preds b7
+  %11 = add %14, %13 : int
+  br b5
+b7:  ; preds b8
+  %12 = const 1 : int
+  %13 = add %4, %12 : int
+  br b6
+b8:  ; preds b9
+  %14 = add %17, %16 : int
+  br b7
+b9:  ; preds b10
+  %15 = const 1 : int
+  %16 = add %4, %15 : int
+  br b8
+b10:  ; preds b11
+  %17 = add %20, %19 : int
+  br b9
+b11:  ; preds b12
+  %18 = const 1 : int
+  %19 = add %4, %18 : int
+  br b10
+b12:  ; preds b13
+  %20 = add %23, %22 : int
+  br b11
+b13:  ; preds b14
+  %21 = const 1 : int
+  %22 = add %4, %21 : int
+  br b12
+b14:  ; preds b15
+  %23 = add %26, %25 : int
+  br b13
+b15:  ; preds b16
+  %24 = const 1 : int
+  %25 = add %4, %24 : int
+  br b14
+b16:  ; preds b17
+  %26 = add %29, %28 : int
+  br b15
+b17:  ; preds b18
+  %27 = const 1 : int
+  %28 = add %4, %27 : int
+  br b16
+b18:  ; preds b19
+  %29 = add %32, %31 : int
+  br b17
+b19:  ; preds b20
+  %30 = const 1 : int
+  %31 = add %4, %30 : int
+  br b18
+b20:  ; preds b21
+  %32 = add %35, %34 : int
+  br b19
+b21:  ; preds b22
+  %33 = const 1 : int
+  %34 = add %4, %33 : int
+  br b20
+b22:  ; preds b23
+  %35 = add %38, %37 : int
+  br b21
+b23:  ; preds b24
+  %36 = const 1 : int
+  %37 = add %4, %36 : int
+  br b22
+b24:  ; preds b25
+  %38 = add %41, %40 : int
+  br b23
+b25:  ; preds b26
+  %39 = const 1 : int
+  %40 = add %4, %39 : int
+  br b24
+b26:  ; preds b27
+  %41 = add %44, %43 : int
+  br b25
+b27:  ; preds b28
+  %42 = const 1 : int
+  %43 = add %4, %42 : int
+  br b26
+b28:  ; preds b29
+  %44 = add %47, %46 : int
+  br b27
+b29:  ; preds b30
+  %45 = const 1 : int
+  %46 = add %4, %45 : int
+  br b28
+b30:  ; preds b31
+  %47 = add %50, %49 : int
+  br b29
+b31:  ; preds b32
+  %48 = const 1 : int
+  %49 = add %4, %48 : int
+  br b30
+b32:  ; preds b33
+  %50 = add %53, %52 : int
+  br b31
+b33:  ; preds b34
+  %51 = const 1 : int
+  %52 = add %4, %51 : int
+  br b32
+b34:  ; preds b35
+  %53 = add %56, %55 : int
+  br b33
+b35:  ; preds b36
+  %54 = const 1 : int
+  %55 = add %4, %54 : int
+  br b34
+b36:  ; preds b37
+  %56 = add %59, %58 : int
+  br b35
+b37:  ; preds b38
+  %57 = const 1 : int
+  %58 = add %4, %57 : int
+  br b36
+b38:  ; preds b39
+  %59 = add %63, %61 : int
+  br b37
+b39:  ; preds b40
+  %60 = const 1 : int
+  %61 = add %4, %60 : int
+  br b38
+b40:  ; preds b41
+  %62 = mul %67, %65 : int
+  %63 = add %68, %62 : int
+  br b39
+b41:  ; preds b42
+  %64 = const 1 : int
+  %65 = add %3, %64 : int
+  br b40
+b42:  ; preds b43
+  br b41
+b43:  ; preds b44
+  %66 = const 1 : int
+  %67 = add %3, %66 : int
+  br b42
+b44:  ; preds b45
+  %68 = add %4, %70 : int
+  br b43
+b45:  ; preds b2
+  %69 = const 1 : int
+  %70 = add %3, %69 : int
+  br b44
+}
+
+function @down(int) -> int frame 1 {
+b0:
+  %0 = param 0 : int
+  %1 = const 0 : int
+  %2 = eq %0, %1 : bool
+  condbr %2, b1, b2
+b1:  ; preds b0
+  check 1, 1 @20:16
+  br b9
+b2:  ; preds b0
+  br b3
+b3:  ; preds b2
+  %3 = const 1 : int
+  %4 = sub %0, %3 : int
+  enter 1 @22:12
+  %5 = call @down(%4) : int
+  leave 1
+  br b5
+b4:  ; preds b5
+  %6 = add %5, %8 : int
+  ret %6
+b5:  ; preds b3
+  %7 = const 1 : int
+  %8 = add %0, %7 : int
+  br b4
+b6:  ; preds b7
+  %9 = add %13, %11 : int
+  ret %9
+b7:  ; preds b8
+  %10 = const 1 : int
+  %11 = add %0, %10 : int
+  br b6
+b8:  ; preds b9
+  br b7
+b9:  ; preds b1
+  %12 = const 1 : int
+  %13 = add %0, %12 : int
+  br b8
+}
+
+function @main() -> void frame 0 {
+b0:
+  %0 = const 3 : int
+  %1 = call @plain(%0) : int
+  print %1
+  %2 = const 3 : int
+  enter 1 @27:11
+  %3 = call @down(%2) : int
+  leave 1
+  print %3
+  %4 = const 1 : int
+  br b2
+b1:  ; preds b2
+  print %6
+  ret
+b2:  ; preds b0
+  %5 = const 1 : int
+  %6 = add %4, %5 : int
+  br b1
+}
