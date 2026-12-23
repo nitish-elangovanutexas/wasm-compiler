@@ -1,0 +1,40 @@
+// A planet around a star, integrated with small time steps. Floating-point
+// results match the native build and the interpreter to the last digit.
+
+struct Vec { x: float, y: float }
+
+fn add(a: Vec, b: Vec) -> Vec { return Vec { x: a.x + b.x, y: a.y + b.y }; }
+fn scale(a: Vec, s: float) -> Vec { return Vec { x: a.x * s, y: a.y * s }; }
+fn dot(a: Vec, b: Vec) -> float { return a.x * b.x + a.y * b.y; }
+
+fn sqrt(x: float) -> float {
+    var r = x;
+    if (r < 1.0) {
+        r = 1.0;
+    }
+    var i = 0;
+    while (i < 20) {
+        r = 0.5 * (r + x / r);
+        i = i + 1;
+    }
+    return r;
+}
+
+fn main() {
+    var position = Vec { x: 1.0, y: 0.0 };
+    var velocity = Vec { x: 0.0, y: 1.0 };
+    var dt = 0.001;
+    var step = 0;
+    while (step <= 100000) {
+        var r2 = dot(position, position);
+        var pull = scale(position, -1.0 / (r2 * sqrt(r2)));
+        velocity = add(velocity, scale(pull, dt));
+        position = add(position, scale(velocity, dt));
+        if (step % 10000 == 0) {
+            print(position.x);
+            print(position.y);
+        }
+        step = step + 1;
+    }
+    print(0.5 * dot(velocity, velocity) - 1.0 / sqrt(dot(position, position)));
+}

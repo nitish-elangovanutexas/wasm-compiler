@@ -1,0 +1,29 @@
+name: Build the playground
+description: Compile the compiler with Emscripten into build-web/site.
+inputs:
+  emscripten:
+    description: Emscripten version
+    default: "7.0.5"
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v6
+      with:
+        path: emsdk
+        key: emsdk-${{ runner.os }}-${{ inputs.emscripten }}
+    - name: Install Emscripten
+      shell: bash
+      run: |
+        if [ ! -x emsdk/upstream/emscripten/emcc ]; then
+          rm -rf emsdk
+          git clone --depth 1 https://github.com/emscripten-core/emsdk.git emsdk
+          emsdk/emsdk install ${{ inputs.emscripten }}
+        fi
+        emsdk/emsdk activate ${{ inputs.emscripten }}
+    - name: Build the site
+      shell: bash
+      run: |
+        source emsdk/emsdk_env.sh
+        emcmake cmake -S . -B build-web -DWC_WERROR=ON
+        cmake --build build-web -j "$(nproc)"
+        ls -l build-web/site

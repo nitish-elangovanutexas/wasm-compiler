@@ -1,0 +1,13 @@
+// At most 5000 calls may be active. The limit is part of the language, so the
+// interpreter, native code and WebAssembly all stop at the same call.
+
+fn down(n: int) -> int {
+    if (n % 1000 == 0) {
+        print(n);
+    }
+    return 1 + down(n + 1);
+}
+
+fn main() {
+    print(down(0));
+}

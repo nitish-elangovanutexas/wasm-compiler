@@ -1,4 +1,5 @@
 /build*/
+/shots/
 __pycache__/
 *.o
 crash-*

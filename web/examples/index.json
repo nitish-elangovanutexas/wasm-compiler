@@ -1,0 +1,12 @@
+[
+  { "file": "tour.wc", "title": "A tour of the language", "expect": "ok" },
+  { "file": "optimizer.wc", "title": "Watch the optimizer", "expect": "ok" },
+  { "file": "life.wc", "title": "Game of life", "expect": "ok" },
+  { "file": "orbit.wc", "title": "Orbit simulation", "expect": "ok" },
+  { "file": "primes.wc", "title": "Prime sieve", "expect": "ok" },
+  { "file": "fib.wc", "title": "Fibonacci", "expect": "ok" },
+  { "file": "trap.wc", "title": "Out-of-bounds trap", "expect": "trap" },
+  { "file": "stack_overflow.wc", "title": "Stack overflow", "expect": "trap" },
+  { "file": "forever.wc", "title": "Endless loop (try Stop)", "expect": "endless" },
+  { "file": "errors.wc", "title": "Compile errors", "expect": "error" }
+]

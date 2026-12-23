@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>wc playground: a compiler in your browser</title>
+  <meta name="description" content="Write a program, run it as WebAssembly, and watch every stage of the compiler: tokens, AST, SSA IR after each optimization pass, and Wasm text.">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="icon.svg" alt="" width="28" height="28">
+      <div>
+        <h1>wc playground</h1>
+        <p>A statically typed language, compiled to WebAssembly in your browser.</p>
+      </div>
+    </div>
+    <a class="source" href="https://github.com/nitish-elangovanutexas/wasm-compiler">Source code</a>
+  </header>
+
+  <div class="toolbar">
+    <label>Example
+      <select id="examples"></select>
+    </label>
+    <button id="run" class="primary" disabled title="Ctrl+Enter">Run</button>
+    <button id="stop" disabled title="Esc">Stop</button>
+    <fieldset id="passes">
+      <legend>Optimization passes</legend>
+    </fieldset>
+    <span id="status" role="status">Loading the compiler…</span>
+  </div>
+
+  <main>
+    <section class="pane editor-pane" aria-label="Source">
+      <div class="editor">
+        <pre id="gutter" aria-hidden="true">1</pre>
+        <div class="code">
+          <pre id="highlight" aria-hidden="true"><code></code></pre>
+          <textarea id="source" spellcheck="false" autocomplete="off"
+                    autocapitalize="off" wrap="off" aria-label="Program"></textarea>
+        </div>
+      </div>
+      <ul id="diagnostics" aria-live="polite"></ul>
+    </section>
+
+    <section class="pane results-pane" aria-label="Results">
+      <nav role="tablist" id="tabs">
+        <button role="tab" data-view="output" aria-selected="true">Output</button>
+        <button role="tab" data-view="ir" aria-selected="false">IR</button>
+        <button role="tab" data-view="wat" aria-selected="false">Wasm</button>
+        <button role="tab" data-view="ast" aria-selected="false">AST</button>
+        <button role="tab" data-view="tokens" aria-selected="false">Tokens</button>
+      </nav>
+      <div id="stages" hidden>
+        <div id="stage-list"></div>
+        <label class="diff-toggle"><input type="checkbox" id="diff" checked>
+          Highlight what the pass changed</label>
+      </div>
+      <pre id="view" tabindex="0"></pre>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

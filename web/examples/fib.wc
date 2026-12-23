@@ -1,0 +1,17 @@
+// Plain recursion. Every call is checked against the recursion limits, so it
+// cannot silently overflow a stack.
+
+fn fib(n: int) -> int {
+    if (n < 2) {
+        return n;
+    }
+    return fib(n - 1) + fib(n - 2);
+}
+
+fn main() {
+    var n = 0;
+    while (n <= 32) {
+        print(fib(n));
+        n = n + 4;
+    }
+}

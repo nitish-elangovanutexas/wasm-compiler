@@ -1,0 +1,11 @@
+// This never finishes. Programs run in a Web Worker, so press Stop.
+
+fn main() {
+    var n = 0;
+    while (true) {
+        n = n + 1;
+        if (n % 100000000 == 0) {
+            print(n);
+        }
+    }
+}

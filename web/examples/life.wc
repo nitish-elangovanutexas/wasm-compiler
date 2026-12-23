@@ -1,0 +1,71 @@
+// Conway's game of life on an 8 x 8 torus. There are no strings, so each row
+// prints as a number: 1 is a dead cell, 8 a live one.
+
+fn neighbours(g: [[bool; 8]; 8], r: int, c: int) -> int {
+    var n = 0;
+    var dr = 0;
+    while (dr < 3) {
+        var dc = 0;
+        while (dc < 3) {
+            if ((dr != 1 || dc != 1) && g[(r + dr + 7) % 8][(c + dc + 7) % 8]) {
+                n = n + 1;
+            }
+            dc = dc + 1;
+        }
+        dr = dr + 1;
+    }
+    return n;
+}
+
+fn step(g: [[bool; 8]; 8]) -> [[bool; 8]; 8] {
+    var next = [[false; 8]; 8];
+    var r = 0;
+    while (r < 8) {
+        var c = 0;
+        while (c < 8) {
+            var n = neighbours(g, r, c);
+            next[r][c] = n == 3 || (n == 2 && g[r][c]);
+            c = c + 1;
+        }
+        r = r + 1;
+    }
+    return next;
+}
+
+fn show(g: [[bool; 8]; 8]) {
+    var r = 0;
+    while (r < 8) {
+        var line = 0;
+        var c = 0;
+        while (c < 8) {
+            var digit = 1;
+            if (g[r][c]) {
+                digit = 8;
+            }
+            line = line * 10 + digit;
+            c = c + 1;
+        }
+        print(line);
+        r = r + 1;
+    }
+}
+
+fn main() {
+    var g = [[false; 8]; 8];
+    // A glider.
+    g[0][1] = true;
+    g[1][2] = true;
+    g[2][0] = true;
+    g[2][1] = true;
+    g[2][2] = true;
+
+    var generation = 0;
+    while (generation <= 12) {
+        if (generation % 4 == 0) {
+            print(generation);
+            show(g);
+        }
+        g = step(g);
+        generation = generation + 1;
+    }
+}

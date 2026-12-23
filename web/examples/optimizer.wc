@@ -1,0 +1,25 @@
+// Watch the optimizer work. Open the IR tab and step through the passes:
+//   inline   copies the small functions into the loop
+//   promote  turns the fields of `p` into plain values
+//   bce      proves xs[i] is in range ("in-bounds")
+//   frames   removes the recursion-limit bookkeeping
+
+struct Point { x: int, y: int }
+
+fn add(a: Point, b: Point) -> Point {
+    return Point { x: a.x + b.x, y: a.y + b.y };
+}
+
+fn square(n: int) -> int { return n * n; }
+
+fn main() {
+    var xs = [3; 8];
+    var p = Point { x: 0, y: 0 };
+    var i = 0;
+    while (i < 8) {
+        p = add(p, Point { x: xs[i], y: square(i) });
+        i = i + 1;
+    }
+    print(p.x);
+    print(p.y);
+}
