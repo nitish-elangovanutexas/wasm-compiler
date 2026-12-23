@@ -1,0 +1,7 @@
+/build*/
+__pycache__/
+*.o
+crash-*
+leak-*
+timeout-*
+oom-*
