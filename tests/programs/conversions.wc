@@ -1,0 +1,14 @@
+// int() truncates toward zero and saturates; float() rounds to nearest even.
+fn main() {
+    print(int(2.9));
+    print(int(-2.9));
+    print(int(1e300));
+    print(int(-1e300));
+    print(int(0.0 / 0.0));
+    print(int(1.0 / 0.0));
+    print(int(9223372036854775807.0));
+    print(float(7) / 2.0);
+    print(float(9007199254740993));
+    print(float(9223372036854775807));
+    print(int(float(-9223372036854775808)));
+}

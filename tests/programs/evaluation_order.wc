@@ -1,0 +1,25 @@
+struct Three { a: int, b: int, c: int }
+
+fn tag(n: int) -> int {
+    print(n);
+    return n;
+}
+
+fn sum(a: int, b: int, c: int) -> int {
+    return a * 100 + b * 10 + c;
+}
+
+fn main() {
+    print(tag(1) - tag(2) * tag(3));
+    print(sum(tag(4), tag(5), tag(6)));
+    // Struct fields run in the order written, not the order declared.
+    var t = Three { c: tag(7), a: tag(8), b: tag(9) };
+    print(sum(t.a, t.b, t.c));
+    var xs = [tag(10), tag(11), tag(12)];
+    // The index on the left is evaluated before the value on the right.
+    xs[tag(0)] = tag(13);
+    print(xs[0]);
+    // The repeated element is evaluated once.
+    var r = [tag(14); 3];
+    print(r[2]);
+}

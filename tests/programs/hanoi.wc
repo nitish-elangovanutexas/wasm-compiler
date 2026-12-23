@@ -1,0 +1,17 @@
+struct State { moves: int, checksum: int }
+
+fn hanoi(n: int, from: int, to: int, via: int, s: State) -> State {
+    if (n == 0) {
+        return s;
+    }
+    s = hanoi(n - 1, from, via, to, s);
+    s.moves = s.moves + 1;
+    s.checksum = s.checksum * 31 + from * 3 + to;
+    return hanoi(n - 1, via, to, from, s);
+}
+
+fn main() {
+    var s = hanoi(10, 0, 2, 1, State { moves: 0, checksum: 0 });
+    print(s.moves);
+    print(s.checksum);
+}

@@ -1,0 +1,28 @@
+fn length(n: int) -> int {
+    var steps = 1;
+    while (n != 1) {
+        if (n % 2 == 0) {
+            n = n / 2;
+        } else {
+            n = 3 * n + 1;
+        }
+        steps = steps + 1;
+    }
+    return steps;
+}
+
+fn main() {
+    var best = 1;
+    var best_length = 1;
+    var i = 1;
+    while (i < 30000) {
+        var l = length(i);
+        if (l > best_length) {
+            best = i;
+            best_length = l;
+        }
+        i = i + 1;
+    }
+    print(best);
+    print(best_length);
+}

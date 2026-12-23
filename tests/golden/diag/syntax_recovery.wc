@@ -1,0 +1,29 @@
+// Each broken statement or declaration is reported once, then parsing resumes.
+struct Bad { x int }
+
+fn one() {
+    var = 1;
+    var y = ;
+    var z = (1 + 2;
+    print(z)
+    x + 1;
+    1 = 2;
+    if x > 0 { print(1); }
+    while (true) { var q = [1, 2; }
+    var ok = 1;
+    print(a < b < c);
+    var r = [0; 0];
+    r == 2;
+    int(r);
+    print(1)
+    print(2);
+}
+
+fn two( {
+}
+
+oops;
+
+fn main() {
+    var s = 1 +* 2;
+}

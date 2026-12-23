@@ -36,6 +36,7 @@ add_library(wc_core STATIC
   src/core/checker.cpp
   src/core/diagnostic.cpp
   src/core/frontend.cpp
+  src/core/interp.cpp
   src/core/lexer.cpp
   src/core/parser.cpp
   src/core/source.cpp
@@ -43,11 +44,23 @@ add_library(wc_core STATIC
 target_include_directories(wc_core PUBLIC src)
 target_link_libraries(wc_core PUBLIC wc_flags)
 
+find_package(Threads REQUIRED)
+add_executable(wcc tools/wcc.cpp)
+target_link_libraries(wcc PRIVATE wc_core Threads::Threads)
+
 enable_testing()
 
 add_executable(wc_unit_tests
   tests/unit/main.cpp
-  tests/unit/format_test.cpp)
+  tests/unit/format_test.cpp
+  tests/unit/frontend_test.cpp
+  tests/unit/interp_test.cpp)
 target_link_libraries(wc_unit_tests PRIVATE wc_core)
 add_test(NAME unit COMMAND wc_unit_tests)
 
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+foreach(suite tokens ast diag run)
+  add_test(NAME golden-${suite}
+    COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tests/run_golden.py
+            --wcc $<TARGET_FILE:wcc> --suite ${suite})
+endforeach()

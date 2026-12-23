@@ -1,0 +1,11 @@
+// The left operand's trap wins; output produced before it stays.
+fn loud(n: int) -> int {
+    print(n);
+    return n;
+}
+
+fn main() {
+    var zero = 0;
+    var a = [1];
+    print(loud(1) + a[loud(2) - 2] + loud(3) / zero + a[5]);
+}

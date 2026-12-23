@@ -1,0 +1,8 @@
+fn divide(a: int, b: int) -> int {
+    return a / b;
+}
+
+fn main() {
+    print(divide(-9223372036854775808, 1));
+    print(divide(-9223372036854775808, -1));
+}

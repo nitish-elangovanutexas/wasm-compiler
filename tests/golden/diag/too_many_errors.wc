@@ -1,0 +1,9 @@
+fn main() {
+    print(a0); print(a1); print(a2); print(a3); print(a4); print(a5); print(a6); print(a7);
+    print(b0); print(b1); print(b2); print(b3); print(b4); print(b5); print(b6); print(b7);
+    print(c0); print(c1); print(c2); print(c3); print(c4); print(c5); print(c6); print(c7);
+    print(d0); print(d1); print(d2); print(d3); print(d4); print(d5); print(d6); print(d7);
+    print(e0); print(e1); print(e2); print(e3); print(e4); print(e5); print(e6); print(e7);
+    print(f0); print(f1); print(f2); print(f3); print(f4); print(f5); print(f6); print(f7);
+    print(g0); print(g1); print(g2); print(g3); print(g4); print(g5); print(g6); print(g7);
+}

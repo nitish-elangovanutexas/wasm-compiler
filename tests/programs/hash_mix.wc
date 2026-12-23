@@ -1,0 +1,14 @@
+// Relies on multiplication wrapping.
+fn mix(h: int, v: int) -> int {
+    return (h + v) * 1099511628211;
+}
+
+fn main() {
+    var h = -3750763034362895579;
+    var i = 0;
+    while (i < 100) {
+        h = mix(h, i);
+        i = i + 1;
+    }
+    print(h);
+}

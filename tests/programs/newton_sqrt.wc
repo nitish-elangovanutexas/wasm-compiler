@@ -1,0 +1,16 @@
+fn sqrt(x: float) -> float {
+    var guess = x;
+    var i = 0;
+    while (i < 40) {
+        guess = 0.5 * (guess + x / guess);
+        i = i + 1;
+    }
+    return guess;
+}
+
+fn main() {
+    print(sqrt(2.0));
+    print(sqrt(1024.0));
+    print(sqrt(0.25));
+    print(sqrt(1e10));
+}

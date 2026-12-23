@@ -1,0 +1,47 @@
+Function main() -> void <1:1-8:2>
+  Block <1:11-8:2>
+    VarDecl a <2:5-2:36>
+      Binary - : int <2:13-2:35>
+        Binary + : int <2:13-2:22>
+          Int 1 : int <2:13-2:14>
+          Binary * : int <2:17-2:22>
+            Int 2 : int <2:17-2:18>
+            Int 3 : int <2:21-2:22>
+        Binary % : int <2:25-2:35>
+          Binary / : int <2:25-2:31>
+            Int 4 : int <2:25-2:26>
+            Unary - : int <2:29-2:31>
+              Int 5 : int <2:30-2:31>
+          Int 6 : int <2:34-2:35>
+    VarDecl b <3:5-3:51>
+      Binary || : bool <3:13-3:50>
+        Binary < : bool <3:13-3:18>
+          Var a : int <3:13-3:14>
+          Int 1 : int <3:17-3:18>
+        Binary && : bool <3:22-3:50>
+          Binary >= : bool <3:22-3:28>
+            Var a : int <3:22-3:23>
+            Int 2 : int <3:27-3:28>
+          Binary != : bool <3:32-3:50>
+            Unary ! : bool <3:32-3:41>
+              Binary == : bool <3:34-3:40>
+                Var a : int <3:34-3:35>
+                Int 3 : int <3:39-3:40>
+            Bool false : bool <3:45-3:50>
+    VarDecl c <4:5-4:28>
+      Binary * : float <4:13-4:27>
+        Convert float : float <4:13-4:21>
+          Var a : int <4:19-4:20>
+        Float 2.5 : float <4:24-4:27>
+    VarDecl d <5:5-5:20>
+      Convert int : int <5:13-5:19>
+        Var c : float <5:17-5:18>
+    CallStmt <6:5-6:24>
+      Call print : void <6:5-6:23>
+        Binary * : int <6:11-6:22>
+          Binary + : int <6:12-6:17>
+            Var a : int <6:12-6:13>
+            Var d : int <6:16-6:17>
+          Var a : int <6:21-6:22>
+    VarDecl e <7:5-7:34>
+      Int -9223372036854775808 : int <7:13-7:33>

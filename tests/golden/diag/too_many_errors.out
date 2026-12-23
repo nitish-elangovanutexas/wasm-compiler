@@ -1,0 +1,153 @@
+--- stderr ---
+too_many_errors.wc:2:11: error[E0301]: unknown variable 'a0'
+  2 |     print(a0); print(a1); print(a2); print(a3); print(a4); print(a5); print(a6); print(a7);
+    |           ^~
+too_many_errors.wc:2:22: error[E0301]: unknown variable 'a1'
+  2 |     print(a0); print(a1); print(a2); print(a3); print(a4); print(a5); print(a6); print(a7);
+    |                      ^~
+too_many_errors.wc:2:33: error[E0301]: unknown variable 'a2'
+  2 |     print(a0); print(a1); print(a2); print(a3); print(a4); print(a5); print(a6); print(a7);
+    |                                 ^~
+too_many_errors.wc:2:44: error[E0301]: unknown variable 'a3'
+  2 |     print(a0); print(a1); print(a2); print(a3); print(a4); print(a5); print(a6); print(a7);
+    |                                            ^~
+too_many_errors.wc:2:55: error[E0301]: unknown variable 'a4'
+  2 |     print(a0); print(a1); print(a2); print(a3); print(a4); print(a5); print(a6); print(a7);
+    |                                                       ^~
+too_many_errors.wc:2:66: error[E0301]: unknown variable 'a5'
+  2 |     print(a0); print(a1); print(a2); print(a3); print(a4); print(a5); print(a6); print(a7);
+    |                                                                  ^~
+too_many_errors.wc:2:77: error[E0301]: unknown variable 'a6'
+  2 |     print(a0); print(a1); print(a2); print(a3); print(a4); print(a5); print(a6); print(a7);
+    |                                                                             ^~
+too_many_errors.wc:2:88: error[E0301]: unknown variable 'a7'
+  2 | nt(a0); print(a1); print(a2); print(a3); print(a4); print(a5); print(a6); print(a7);
+    |                                                                                 ^~
+too_many_errors.wc:3:11: error[E0301]: unknown variable 'b0'
+  3 |     print(b0); print(b1); print(b2); print(b3); print(b4); print(b5); print(b6); print(b7);
+    |           ^~
+too_many_errors.wc:3:22: error[E0301]: unknown variable 'b1'
+  3 |     print(b0); print(b1); print(b2); print(b3); print(b4); print(b5); print(b6); print(b7);
+    |                      ^~
+too_many_errors.wc:3:33: error[E0301]: unknown variable 'b2'
+  3 |     print(b0); print(b1); print(b2); print(b3); print(b4); print(b5); print(b6); print(b7);
+    |                                 ^~
+too_many_errors.wc:3:44: error[E0301]: unknown variable 'b3'
+  3 |     print(b0); print(b1); print(b2); print(b3); print(b4); print(b5); print(b6); print(b7);
+    |                                            ^~
+too_many_errors.wc:3:55: error[E0301]: unknown variable 'b4'
+  3 |     print(b0); print(b1); print(b2); print(b3); print(b4); print(b5); print(b6); print(b7);
+    |                                                       ^~
+too_many_errors.wc:3:66: error[E0301]: unknown variable 'b5'
+  3 |     print(b0); print(b1); print(b2); print(b3); print(b4); print(b5); print(b6); print(b7);
+    |                                                                  ^~
+too_many_errors.wc:3:77: error[E0301]: unknown variable 'b6'
+  3 |     print(b0); print(b1); print(b2); print(b3); print(b4); print(b5); print(b6); print(b7);
+    |                                                                             ^~
+too_many_errors.wc:3:88: error[E0301]: unknown variable 'b7'
+  3 | nt(b0); print(b1); print(b2); print(b3); print(b4); print(b5); print(b6); print(b7);
+    |                                                                                 ^~
+too_many_errors.wc:4:11: error[E0301]: unknown variable 'c0'
+  4 |     print(c0); print(c1); print(c2); print(c3); print(c4); print(c5); print(c6); print(c7);
+    |           ^~
+too_many_errors.wc:4:22: error[E0301]: unknown variable 'c1'
+  4 |     print(c0); print(c1); print(c2); print(c3); print(c4); print(c5); print(c6); print(c7);
+    |                      ^~
+too_many_errors.wc:4:33: error[E0301]: unknown variable 'c2'
+  4 |     print(c0); print(c1); print(c2); print(c3); print(c4); print(c5); print(c6); print(c7);
+    |                                 ^~
+too_many_errors.wc:4:44: error[E0301]: unknown variable 'c3'
+  4 |     print(c0); print(c1); print(c2); print(c3); print(c4); print(c5); print(c6); print(c7);
+    |                                            ^~
+too_many_errors.wc:4:55: error[E0301]: unknown variable 'c4'
+  4 |     print(c0); print(c1); print(c2); print(c3); print(c4); print(c5); print(c6); print(c7);
+    |                                                       ^~
+too_many_errors.wc:4:66: error[E0301]: unknown variable 'c5'
+  4 |     print(c0); print(c1); print(c2); print(c3); print(c4); print(c5); print(c6); print(c7);
+    |                                                                  ^~
+too_many_errors.wc:4:77: error[E0301]: unknown variable 'c6'
+  4 |     print(c0); print(c1); print(c2); print(c3); print(c4); print(c5); print(c6); print(c7);
+    |                                                                             ^~
+too_many_errors.wc:4:88: error[E0301]: unknown variable 'c7'
+  4 | nt(c0); print(c1); print(c2); print(c3); print(c4); print(c5); print(c6); print(c7);
+    |                                                                                 ^~
+too_many_errors.wc:5:11: error[E0301]: unknown variable 'd0'
+  5 |     print(d0); print(d1); print(d2); print(d3); print(d4); print(d5); print(d6); print(d7);
+    |           ^~
+too_many_errors.wc:5:22: error[E0301]: unknown variable 'd1'
+  5 |     print(d0); print(d1); print(d2); print(d3); print(d4); print(d5); print(d6); print(d7);
+    |                      ^~
+too_many_errors.wc:5:33: error[E0301]: unknown variable 'd2'
+  5 |     print(d0); print(d1); print(d2); print(d3); print(d4); print(d5); print(d6); print(d7);
+    |                                 ^~
+too_many_errors.wc:5:44: error[E0301]: unknown variable 'd3'
+  5 |     print(d0); print(d1); print(d2); print(d3); print(d4); print(d5); print(d6); print(d7);
+    |                                            ^~
+too_many_errors.wc:5:55: error[E0301]: unknown variable 'd4'
+  5 |     print(d0); print(d1); print(d2); print(d3); print(d4); print(d5); print(d6); print(d7);
+    |                                                       ^~
+too_many_errors.wc:5:66: error[E0301]: unknown variable 'd5'
+  5 |     print(d0); print(d1); print(d2); print(d3); print(d4); print(d5); print(d6); print(d7);
+    |                                                                  ^~
+too_many_errors.wc:5:77: error[E0301]: unknown variable 'd6'
+  5 |     print(d0); print(d1); print(d2); print(d3); print(d4); print(d5); print(d6); print(d7);
+    |                                                                             ^~
+too_many_errors.wc:5:88: error[E0301]: unknown variable 'd7'
+  5 | nt(d0); print(d1); print(d2); print(d3); print(d4); print(d5); print(d6); print(d7);
+    |                                                                                 ^~
+too_many_errors.wc:6:11: error[E0301]: unknown variable 'e0'
+  6 |     print(e0); print(e1); print(e2); print(e3); print(e4); print(e5); print(e6); print(e7);
+    |           ^~
+too_many_errors.wc:6:22: error[E0301]: unknown variable 'e1'
+  6 |     print(e0); print(e1); print(e2); print(e3); print(e4); print(e5); print(e6); print(e7);
+    |                      ^~
+too_many_errors.wc:6:33: error[E0301]: unknown variable 'e2'
+  6 |     print(e0); print(e1); print(e2); print(e3); print(e4); print(e5); print(e6); print(e7);
+    |                                 ^~
+too_many_errors.wc:6:44: error[E0301]: unknown variable 'e3'
+  6 |     print(e0); print(e1); print(e2); print(e3); print(e4); print(e5); print(e6); print(e7);
+    |                                            ^~
+too_many_errors.wc:6:55: error[E0301]: unknown variable 'e4'
+  6 |     print(e0); print(e1); print(e2); print(e3); print(e4); print(e5); print(e6); print(e7);
+    |                                                       ^~
+too_many_errors.wc:6:66: error[E0301]: unknown variable 'e5'
+  6 |     print(e0); print(e1); print(e2); print(e3); print(e4); print(e5); print(e6); print(e7);
+    |                                                                  ^~
+too_many_errors.wc:6:77: error[E0301]: unknown variable 'e6'
+  6 |     print(e0); print(e1); print(e2); print(e3); print(e4); print(e5); print(e6); print(e7);
+    |                                                                             ^~
+too_many_errors.wc:6:88: error[E0301]: unknown variable 'e7'
+  6 | nt(e0); print(e1); print(e2); print(e3); print(e4); print(e5); print(e6); print(e7);
+    |                                                                                 ^~
+too_many_errors.wc:7:11: error[E0301]: unknown variable 'f0'
+  7 |     print(f0); print(f1); print(f2); print(f3); print(f4); print(f5); print(f6); print(f7);
+    |           ^~
+too_many_errors.wc:7:22: error[E0301]: unknown variable 'f1'
+  7 |     print(f0); print(f1); print(f2); print(f3); print(f4); print(f5); print(f6); print(f7);
+    |                      ^~
+too_many_errors.wc:7:33: error[E0301]: unknown variable 'f2'
+  7 |     print(f0); print(f1); print(f2); print(f3); print(f4); print(f5); print(f6); print(f7);
+    |                                 ^~
+too_many_errors.wc:7:44: error[E0301]: unknown variable 'f3'
+  7 |     print(f0); print(f1); print(f2); print(f3); print(f4); print(f5); print(f6); print(f7);
+    |                                            ^~
+too_many_errors.wc:7:55: error[E0301]: unknown variable 'f4'
+  7 |     print(f0); print(f1); print(f2); print(f3); print(f4); print(f5); print(f6); print(f7);
+    |                                                       ^~
+too_many_errors.wc:7:66: error[E0301]: unknown variable 'f5'
+  7 |     print(f0); print(f1); print(f2); print(f3); print(f4); print(f5); print(f6); print(f7);
+    |                                                                  ^~
+too_many_errors.wc:7:77: error[E0301]: unknown variable 'f6'
+  7 |     print(f0); print(f1); print(f2); print(f3); print(f4); print(f5); print(f6); print(f7);
+    |                                                                             ^~
+too_many_errors.wc:7:88: error[E0301]: unknown variable 'f7'
+  7 | nt(f0); print(f1); print(f2); print(f3); print(f4); print(f5); print(f6); print(f7);
+    |                                                                                 ^~
+too_many_errors.wc:8:11: error[E0301]: unknown variable 'g0'
+  8 |     print(g0); print(g1); print(g2); print(g3); print(g4); print(g5); print(g6); print(g7);
+    |           ^~
+too_many_errors.wc:8:22: error[E0301]: unknown variable 'g1'
+  8 |     print(g0); print(g1); print(g2); print(g3); print(g4); print(g5); print(g6); print(g7);
+    |                      ^~
+too many errors; stopping after 50
+--- exit 1 ---

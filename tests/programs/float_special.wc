@@ -1,0 +1,20 @@
+fn main() {
+    var zero = 0.0;
+    var inf = 1.0 / zero;
+    var nan = zero / zero;
+    print(inf);
+    print(-inf);
+    print(nan);
+    print(-nan);
+    print(inf - inf);
+    print(nan == nan);
+    print(nan != nan);
+    print(nan < 1.0);
+    print(nan >= 1.0);
+    print(0.0 == -0.0);
+    print(1.0 / -0.0);
+    print(1e308 * 10.0);
+    print(-0.0 + 0.0);
+    print(-0.0 - 0.0);
+    print(-0.0 * 5.0);
+}

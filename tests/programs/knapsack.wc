@@ -1,0 +1,22 @@
+fn max(a: int, b: int) -> int {
+    if (a > b) {
+        return a;
+    }
+    return b;
+}
+
+fn main() {
+    var weight = [12, 2, 1, 1, 4, 9, 7, 3];
+    var value = [4, 2, 1, 10, 2, 8, 6, 5];
+    var best = [0; 16];
+    var item = 0;
+    while (item < 8) {
+        var capacity = 15;
+        while (capacity >= weight[item]) {
+            best[capacity] = max(best[capacity], best[capacity - weight[item]] + value[item]);
+            capacity = capacity - 1;
+        }
+        item = item + 1;
+    }
+    print(best[15]);
+}

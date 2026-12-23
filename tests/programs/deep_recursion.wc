@@ -1,0 +1,11 @@
+// 4999 frames of `count` plus `main` is exactly the call limit.
+fn count(n: int) -> int {
+    if (n == 1) {
+        return 1;
+    }
+    return 1 + count(n - 1);
+}
+
+fn main() {
+    print(count(4999));
+}

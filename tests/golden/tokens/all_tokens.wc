@@ -1,0 +1,5 @@
+// every token kind
+fn struct var if else while return true false int float bool
+( ) { } [ ] , ; : . -> = == != < <= > >= + - * / % ! && ||
+name _x x9 0 42 9223372036854775808 1.5 2e10 3.0E-2
+a->b x<=-1 !!ok

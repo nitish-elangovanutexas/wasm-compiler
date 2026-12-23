@@ -1,0 +1,12 @@
+// The bounds check of the target happens before the value is evaluated, and
+// the outer index is checked before the inner one is evaluated.
+fn tag(n: int) -> int {
+    print(n);
+    return n;
+}
+
+fn main() {
+    var a = [[0; 2]; 2];
+    a[tag(1)][tag(0)] = tag(5);
+    a[tag(2)][tag(0)] = tag(6);
+}

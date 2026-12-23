@@ -1,0 +1,5 @@
+--- stderr ---
+no_main.wc:1:1: error[E0307]: program needs 'fn main()'
+  1 | fn helper() -> int {
+    | ^
+--- exit 1 ---

@@ -1,0 +1,15 @@
+// Each frame holds 60001 words, so the word limit is hit at the 70th frame,
+// long before the call limit.
+fn descend(n: int) -> int {
+    var big = [0; 30000];
+    big[n] = n;
+    print(n);
+    if (n == 100) {
+        return 0;
+    }
+    return descend(n + 1);
+}
+
+fn main() {
+    print(descend(0));
+}

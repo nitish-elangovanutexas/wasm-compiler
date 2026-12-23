@@ -1,0 +1,11 @@
+--- stderr ---
+recursive_struct.wc:2:16: error[E0409]: struct 'A' contains itself, so it has no size
+  2 | struct B { a: [A; 2] }
+    |                ^
+recursive_struct.wc:3:15: error[E0409]: struct 'C' contains itself, so it has no size
+  3 | struct C { c: C }
+    |               ^
+recursive_struct.wc:4:20: error[E0410]: array type exceeds the implementation limits
+  4 | struct Big { data: [[int; 65536]; 2] }
+    |                    ^~~~~~~~~~~~~~~~~
+--- exit 1 ---

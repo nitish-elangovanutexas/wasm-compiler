@@ -1,0 +1,39 @@
+// Bottom-up merge sort with a scratch array.
+fn main() {
+    var a = [0; 32];
+    var i = 0;
+    while (i < 32) {
+        a[i] = (i * 37 + 11) % 32;
+        i = i + 1;
+    }
+    var scratch = [0; 32];
+    var width = 1;
+    while (width < 32) {
+        var low = 0;
+        while (low < 32) {
+            var mid = low + width;
+            var high = low + 2 * width;
+            var left = low;
+            var right = mid;
+            var out = low;
+            while (out < high) {
+                if (left < mid && (right >= high || a[left] <= a[right])) {
+                    scratch[out] = a[left];
+                    left = left + 1;
+                } else {
+                    scratch[out] = a[right];
+                    right = right + 1;
+                }
+                out = out + 1;
+            }
+            low = high;
+        }
+        a = scratch;
+        width = width * 2;
+    }
+    i = 0;
+    while (i < 32) {
+        print(a[i]);
+        i = i + 1;
+    }
+}

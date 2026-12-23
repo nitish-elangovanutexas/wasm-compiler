@@ -1,0 +1,40 @@
+struct Box { values: [int; 3], count: int }
+
+fn mutate(b: Box) -> int {
+    b.values[0] = 99;
+    b.count = 99;
+    return b.values[0];
+}
+
+fn main() {
+    var a = Box { values: [1, 2, 3], count: 3 };
+    var b = a;
+    b.values[1] = 20;
+    print(a.values[1]);
+    print(b.values[1]);
+    print(mutate(a));
+    print(a.values[0]);
+    print(a.count);
+
+    var grid = [[1, 2], [3, 4]];
+    var row = grid[0];
+    row[0] = 100;
+    print(grid[0][0]);
+    grid[1] = grid[0];
+    grid[0][1] = 7;
+    print(grid[1][1]);
+
+    // The right side is built completely before it replaces the left.
+    var pair = [1, 2];
+    pair = [pair[1], pair[0]];
+    print(pair[0]);
+    print(pair[1]);
+    var c = Box { values: [4, 5, 6], count: 1 };
+    c = Box { values: [c.values[2], c.values[1], c.values[0]], count: c.values[0] };
+    print(c.values[0]);
+    print(c.values[2]);
+    print(c.count);
+    grid = [grid[1], grid[0]];
+    print(grid[0][1]);
+    print(grid[1][1]);
+}
