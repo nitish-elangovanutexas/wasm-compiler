@@ -66,6 +66,13 @@ add_library(wc_core STATIC
 target_include_directories(wc_core PUBLIC src)
 target_link_libraries(wc_core PUBLIC wc_flags)
 
+# The WebAssembly backend. Like the core, it needs no LLVM.
+add_library(wc_wasm STATIC
+  src/wasm/emit.cpp
+  src/wasm/encode.cpp
+  src/wasm/text.cpp)
+target_link_libraries(wc_wasm PUBLIC wc_core)
+
 # Random programs for differential testing.
 add_library(wc_gen STATIC src/gen/generator.cpp)
 target_include_directories(wc_gen PUBLIC src)
@@ -73,7 +80,7 @@ target_link_libraries(wc_gen PRIVATE wc_flags)
 
 find_package(Threads REQUIRED)
 add_executable(wcc tools/wcc.cpp)
-target_link_libraries(wcc PRIVATE wc_core Threads::Threads)
+target_link_libraries(wcc PRIVATE wc_wasm)
 
 if(WC_LLVM)
   # LLVM only accepts an exact major.minor request, so check the major here.
@@ -100,8 +107,15 @@ if(WC_LLVM)
   target_link_libraries(wcc PRIVATE wc_llvm)
   target_compile_definitions(wcc PRIVATE WC_HAVE_LLVM)
 
-  add_executable(wc_difftest tools/difftest.cpp)
-  target_link_libraries(wc_difftest PRIVATE wc_gen wc_llvm Threads::Threads)
+endif()
+
+add_executable(wc_difftest tools/difftest.cpp)
+target_link_libraries(wc_difftest PRIVATE wc_gen wc_wasm Threads::Threads)
+target_compile_definitions(wc_difftest PRIVATE
+  WC_WASM_HOST="${CMAKE_SOURCE_DIR}/tools/wasm_host.mjs")
+if(WC_LLVM)
+  target_link_libraries(wc_difftest PRIVATE wc_llvm)
+  target_compile_definitions(wc_difftest PRIVATE WC_HAVE_LLVM)
 endif()
 
 if(WC_FUZZ)
@@ -138,9 +152,42 @@ if(WC_LLVM)
   endforeach()
   # A short differential run; see CLAUDE.md for long ones.
   add_test(NAME differential
-    COMMAND wc_difftest --seed 1 --count 60 --full
+    COMMAND wc_difftest --seed 1 --count 60 --full --target native
             --keep ${CMAKE_BINARY_DIR})
   add_test(NAME native-llvm-O2
     COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tests/run_golden.py
             --wcc $<TARGET_FILE:wcc> --suite native --llvm-O2)
+endif()
+
+# WebAssembly tests need Node to run modules and wabt to check them.
+option(WC_REQUIRE_WASM_TOOLS "Fail if the Wasm tests cannot be set up" OFF)
+find_program(WC_NODE NAMES node nodejs)
+find_program(WC_WASM_VALIDATE wasm-validate)
+find_program(WC_WAT2WASM wat2wasm)
+find_program(WC_WASM_STRIP wasm-strip)
+if(WC_NODE AND WC_WASM_VALIDATE AND WC_WAT2WASM AND WC_WASM_STRIP)
+  foreach(passes none inline promote constfold cse licm bce frames dce all)
+    add_test(NAME wasm-${passes}
+      COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tests/run_golden.py
+              --wcc $<TARGET_FILE:wcc> --suite wasm --passes ${passes}
+              --node ${WC_NODE} --wasm-validate ${WC_WASM_VALIDATE})
+  endforeach()
+  # The text printer, against wabt's assembler.
+  add_test(NAME wat
+    COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tests/run_golden.py
+            --wcc $<TARGET_FILE:wcc> --suite wat
+            --wat2wasm ${WC_WAT2WASM} --wasm-strip ${WC_WASM_STRIP})
+  add_test(NAME differential-wasm
+    COMMAND wc_difftest --seed 1 --count 200 --full --target wasm
+            --node ${WC_NODE} --validate ${WC_WASM_VALIDATE}
+            --keep ${CMAKE_BINARY_DIR})
+  add_executable(wc_format_dump tests/wasm/format_dump.cpp)
+  target_link_libraries(wc_format_dump PRIVATE wc_core)
+  add_test(NAME format-js
+    COMMAND sh -c "'$<TARGET_FILE:wc_format_dump>' 200000 | \
+'${WC_NODE}' '${CMAKE_SOURCE_DIR}/tests/wasm/format_check.mjs'")
+elseif(WC_REQUIRE_WASM_TOOLS)
+  message(FATAL_ERROR "Wasm tests need node, wasm-validate, wat2wasm and wasm-strip")
+else()
+  message(STATUS "Wasm tests skipped: they need node and wabt")
 endif()
