@@ -77,3 +77,7 @@ build/wc_difftest --seed 1 --count 1000 --full
 build/wc_difftest --print 42                # show the program for a seed
 bench/run.py --wcc build/wcc                # rewrites bench/RESULTS.md
 ```
+
+Last long run (2026-12-23): `--seed 100000 --count 2000 --full` compared 2000
+programs, 335 of them ending in a trap, across the interpreter and 8 native
+configurations, with 0 mismatches.
