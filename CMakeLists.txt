@@ -45,9 +45,15 @@ add_library(wc_core STATIC
   src/core/frontend.cpp
   src/core/interp.cpp
   src/core/verifier.cpp
+  src/core/pipeline.cpp
   src/core/lower.cpp
+  src/core/licm.cpp
   src/core/ir.cpp
+  src/core/inline.cpp
   src/core/dominators.cpp
+  src/core/dce.cpp
+  src/core/cse.cpp
+  src/core/constfold.cpp
   src/core/lexer.cpp
   src/core/parser.cpp
   src/core/source.cpp
