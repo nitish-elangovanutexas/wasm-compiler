@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: gcc, cxx: g++-13, options: "" }
+          - { name: clang, cxx: clang++-18, options: "" }
+          - { name: asan-ubsan-fuzz, cxx: clang++-18, options: "-DWC_FUZZ=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ninja-build clang-18 libclang-rt-18-dev \
+            llvm-18-dev libzstd-dev zlib1g-dev
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DWC_WERROR=ON -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} ${{ matrix.options }}
+      - name: Build
+        run: cmake --build build
+      - name: Test
+        run: ctest --test-dir build --output-on-failure -j "$(nproc)"
+      - name: Fuzz the front end
+        if: matrix.name == 'asan-ubsan-fuzz'
+        run: fuzz/run.sh build 60
