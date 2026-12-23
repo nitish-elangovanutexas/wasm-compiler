@@ -1,0 +1,29 @@
+// Small structs passed by value through small functions: particles bouncing in
+// a box.
+struct Vec { x: float, y: float, z: float }
+struct Particle { at: Vec, speed: Vec }
+
+fn add(a: Vec, b: Vec) -> Vec { return Vec { x: a.x + b.x, y: a.y + b.y, z: a.z + b.z }; }
+fn scale(a: Vec, s: float) -> Vec { return Vec { x: a.x * s, y: a.y * s, z: a.z * s }; }
+fn dot(a: Vec, b: Vec) -> float { return a.x * b.x + a.y * b.y + a.z * b.z; }
+
+fn main() {
+    var p = Particle { at: Vec { x: 0.0, y: 0.0, z: 0.0 },
+                       speed: Vec { x: 1.0, y: 0.75, z: 0.5 } };
+    var energy = 0.0;
+    var bounces = 0;
+    var i = 0;
+    while (i < 5000000) {
+        p.at = add(p.at, scale(p.speed, 0.001));
+        if (dot(p.at, p.at) > 4.0) {
+            p.speed = scale(p.speed, -1.0);
+            bounces = bounces + 1;
+        }
+        energy = energy + dot(p.speed, p.speed);
+        i = i + 1;
+    }
+    print(p.at.x);
+    print(p.at.z);
+    print(bounces);
+    print(energy);
+}

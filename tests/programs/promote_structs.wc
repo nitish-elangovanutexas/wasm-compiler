@@ -1,0 +1,83 @@
+// Small structs and arrays that promotion turns into values: copies, swaps,
+// values that change around loops and branches, and whole-object calls.
+struct Vec { x: float, y: float }
+struct Pair { a: int, b: int }
+struct Box { at: Pair, size: Pair, tags: [int; 3] }
+
+fn add(a: Vec, b: Vec) -> Vec {
+    return Vec { x: a.x + b.x, y: a.y + b.y };
+}
+
+// Too large to inline: takes and returns a promoted struct.
+fn churn(p: Pair, n: int) -> Pair {
+    var i = 0;
+    while (i < n) {
+        if (i % 2 == 0) {
+            p = Pair { a: p.b, b: p.a + i };
+        } else {
+            p.a = p.a * 3 % 1000;
+        }
+        i = i + 1;
+    }
+    return p;
+}
+
+fn main() {
+    var position = Vec { x: 0.0, y: 0.0 };
+    var velocity = Vec { x: 1.5, y: -0.5 };
+    var i = 0;
+    while (i < 10) {
+        position = add(position, velocity);
+        if (position.x > 6.0) {
+            velocity.x = -velocity.x;
+        }
+        i = i + 1;
+    }
+    print(position.x);
+    print(position.y);
+
+    // A literal built from the value it replaces.
+    var p = Pair { a: 1, b: 2 };
+    p = Pair { b: p.a, a: p.b };
+    print(p.a);
+    print(p.b);
+
+    var xs = [1, 2, 3];
+    xs = [xs[2], xs[0], xs[1]];
+    print(xs[0] * 100 + xs[1] * 10 + xs[2]);
+
+    var box = Box { at: p, size: churn(p, 25), tags: xs };
+    var copy = box;
+    box.at.a = 100;
+    box.tags[1] = box.tags[0] + box.tags[2];
+    print(copy.at.a);
+    print(box.at.a);
+    print(copy.tags[1]);
+    print(box.tags[1]);
+    print(box.size.a);
+    print(box.size.b);
+
+    // Through memory: an array too large to promote, and variable indices.
+    var many = [box; 4];
+    var k = 0;
+    while (k < 4) {
+        var one = many[k];
+        one.at.b = k;
+        many[k] = one;
+        k = k + 1;
+    }
+    print(many[3].at.b + many[0].at.b + many[2].size.a);
+
+    var pairs = [p; 3];
+    print(pairs[2].a);
+    var total = Pair { a: 0, b: 0 };
+    var n = 0;
+    while (n < 50) {
+        var before = total;
+        total.a = total.a + n;
+        total.b = before.a;
+        n = n + 1;
+    }
+    print(total.a);
+    print(total.b);
+}

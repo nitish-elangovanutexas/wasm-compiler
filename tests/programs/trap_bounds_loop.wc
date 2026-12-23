@@ -1,0 +1,10 @@
+// One step too far: a range analysis that rounds the wrong way would miss it.
+fn main() {
+    var xs = [3; 16];
+    var i = 0;
+    while (i <= 16) {
+        print(i);
+        xs[i] = xs[i] + 1;
+        i = i + 1;
+    }
+}

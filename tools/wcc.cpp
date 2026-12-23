@@ -35,7 +35,7 @@ const char *const kUsage =
     "  --build -o OUT compile a native executable\n"
     "options for the last three:\n"
     "  --passes=LIST  all (default), none, or some of\n"
-    "                 inline,constfold,cse,licm,dce\n"
+    "                 inline,promote,constfold,cse,licm,bce,dce\n"
     "  --llvm-O2      also run LLVM's -O2 pipeline (off by default)\n";
 
 struct Options {

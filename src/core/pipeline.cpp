@@ -9,16 +9,19 @@ namespace wc {
 const char *name(Pass pass) {
   switch (pass) {
   case Pass::Inline: return "inline";
+  case Pass::Promote: return "promote";
   case Pass::ConstFold: return "constfold";
   case Pass::Cse: return "cse";
   case Pass::Licm: return "licm";
+  case Pass::Bce: return "bce";
   case Pass::Dce: return "dce";
   }
   return "?";
 }
 
 std::vector<Pass> allPasses() {
-  return {Pass::Inline, Pass::ConstFold, Pass::Cse, Pass::Licm, Pass::Dce};
+  return {Pass::Inline, Pass::Promote, Pass::ConstFold, Pass::Cse,
+          Pass::Licm,   Pass::Bce,     Pass::Dce};
 }
 
 std::optional<std::vector<Pass>> parsePasses(std::string_view list) {
@@ -43,11 +46,14 @@ std::optional<std::vector<Pass>> parsePasses(std::string_view list) {
 }
 
 std::string optimize(ir::Module &m, const std::vector<Pass> &enabled) {
-  // Inlining exposes constants and redundancy to the later passes; hoisting
-  // can expose more of both; dead code is swept up last.
-  static constexpr Pass order[] = {Pass::Inline, Pass::ConstFold, Pass::Cse,
-                                   Pass::Licm,   Pass::ConstFold, Pass::Cse,
-                                   Pass::Dce};
+  // Inlining turns parameter copies into local ones, which promotion can then
+  // remove, and both expose constants and redundancy to the later passes.
+  // Hoisting can expose more of both. Bounds checks go after everything that
+  // moves code, since a proof holds only where it was made. Dead code is swept
+  // up last.
+  static constexpr Pass order[] = {
+      Pass::Inline, Pass::Promote,   Pass::ConstFold, Pass::Cse, Pass::Licm,
+      Pass::ConstFold, Pass::Cse,    Pass::Bce,       Pass::Dce};
   for (Pass pass : order) {
     if (std::find(enabled.begin(), enabled.end(), pass) == enabled.end())
       continue;
@@ -56,9 +62,11 @@ std::string optimize(ir::Module &m, const std::vector<Pass> &enabled) {
     } else {
       for (auto &f : m.functions) {
         switch (pass) {
+        case Pass::Promote: promoteSlots(m, *f); break;
         case Pass::ConstFold: foldConstants(*f); break;
         case Pass::Cse: eliminateCommonSubexpressions(*f); break;
         case Pass::Licm: hoistLoopInvariants(*f); break;
+        case Pass::Bce: eliminateBoundsChecks(*f); break;
         case Pass::Dce: eliminateDeadCode(*f); break;
         case Pass::Inline: break;
         }

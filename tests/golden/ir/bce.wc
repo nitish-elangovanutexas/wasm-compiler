@@ -1,0 +1,47 @@
+// wcc: --passes=bce
+fn f(xs: [int; 10], n: int) {
+    var i = 0;
+    while (i < 10) {
+        print(xs[i]); // proven
+        print(xs[9 - i]); // proven
+        i = i + 1;
+    }
+    print(xs[n]); // unknown: checked
+    print(xs[n]); // n is known now: proven
+    if (n >= 0 && n < 9) {
+        print(xs[n + 1]); // proven
+        print(xs[n + 2]); // checked
+    }
+    var j = 0;
+    while (j <= 10) {
+        print(xs[j]); // checked: j reaches 10
+        j = j + 1;
+    }
+    var k = 0;
+    while (k < n) {
+        print(xs[k % 10]); // proven: k is not negative
+        print(xs[k]); // proven: k < n, and xs[n] above showed n < 10
+        k = k + 1;
+    }
+}
+
+// Without an earlier access nothing bounds n, unless a guard does.
+fn g(xs: [int; 10], n: int) {
+    var i = 0;
+    while (i < n) {
+        print(xs[i]); // checked
+        i = i + 1;
+    }
+    if (n <= 10) {
+        var k = 0;
+        while (k < n) {
+            print(xs[k]); // proven
+            k = k + 1;
+        }
+    }
+}
+
+fn main() {
+    f([1; 10], 3);
+    g([1; 10], 3);
+}

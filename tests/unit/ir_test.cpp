@@ -134,7 +134,8 @@ TEST(rejectsUnbalancedEnterLeave) {
 }
 
 TEST(parsesPassLists) {
-  CHECK(parsePasses("all")->size() == 5);
+  CHECK(parsePasses("all")->size() == allPasses().size());
+  CHECK(allPasses().size() == 7);
   CHECK(parsePasses("none")->empty());
   CHECK(parsePasses("dce,licm")->size() == 2);
   CHECK(!parsePasses("dce,unroll").has_value());

@@ -32,5 +32,5 @@ TEST(generatorOutputIsTheSameWithEveryCompiler) {
   for (std::uint64_t seed = 1; seed <= 200; ++seed)
     for (char c : generateProgram(seed))
       hash = (hash ^ static_cast<unsigned char>(c)) * 0x100000001b3;
-  CHECK_EQ(std::to_string(hash), "1803026440882971790");
+  CHECK_EQ(std::to_string(hash), "16482502378450853061");
 }

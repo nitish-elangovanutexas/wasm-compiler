@@ -1,0 +1,47 @@
+function @main() -> void frame 15 {
+  slot $0 : [V; 2]
+b0:
+  %0 = const 1 : int
+  %1 = const 2 : int
+  %2 = const 0 : int
+  br b1
+b1:  ; preds b0 b2
+  %3 = phi [%0, b0], [%4, b2] : int
+  %4 = phi [%1, b0], [%8, b2] : int
+  %5 = phi [%2, b0], [%10, b2] : int
+  %6 = const 3 : int
+  %7 = lt %5, %6 : bool
+  condbr %7, b2, b3
+b2:  ; preds b1
+  %8 = add %3, %5 : int
+  %9 = const 1 : int
+  %10 = add %5, %9 : int
+  br b1
+b3:  ; preds b1
+  %11 = slot.addr $0 : &[V; 2]
+  %12 = const 0 : int
+  %13 = elem.addr %11, %12 : &V
+  %14 = field.addr %13, 0 : &int
+  store %14, %3
+  %15 = const 0 : int
+  %16 = elem.addr %11, %15 : &V
+  %17 = field.addr %16, 1 : &int
+  store %17, %4
+  %18 = const 1 : int
+  %19 = elem.addr %11, %18 : &V
+  %20 = field.addr %19, 0 : &int
+  store %20, %3
+  %21 = const 1 : int
+  %22 = elem.addr %11, %21 : &V
+  %23 = field.addr %22, 1 : &int
+  store %23, %4
+  %24 = slot.addr $0 : &[V; 2]
+  %25 = const 2 : int
+  %26 = srem %5, %25 : int @12:19
+  %27 = elem.addr %24, %26 : &V @12:16
+  %28 = field.addr %27, 0 : &int
+  %29 = load %28 : int
+  print %29
+  print %4
+  ret
+}
