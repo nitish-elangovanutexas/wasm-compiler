@@ -1,0 +1,43 @@
+cmake_minimum_required(VERSION 3.22)
+project(wc LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+
+option(WC_WERROR "Treat warnings as errors" OFF)
+option(WC_SANITIZE "Build with AddressSanitizer and UBSan" OFF)
+
+# Warnings and instrumentation shared by every target except the native runtime,
+# which is linked into user programs and so must not need sanitizer libraries.
+add_library(wc_warnings INTERFACE)
+target_compile_options(wc_warnings INTERFACE
+  -Wall -Wextra -Wpedantic -Wshadow -Wnon-virtual-dtor -Wimplicit-fallthrough
+  $<$<BOOL:${WC_WERROR}>:-Werror>)
+
+add_library(wc_flags INTERFACE)
+target_link_libraries(wc_flags INTERFACE wc_warnings)
+if(WC_SANITIZE)
+  target_compile_options(wc_flags INTERFACE
+    -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -g)
+  target_link_options(wc_flags INTERFACE -fsanitize=address,undefined)
+endif()
+
+# The core library: no LLVM and no operating-system dependency, so that it can
+# later be built with Emscripten.
+add_library(wc_core STATIC
+  src/runtime/shared.cpp)
+target_include_directories(wc_core PUBLIC src)
+target_link_libraries(wc_core PUBLIC wc_flags)
+
+enable_testing()
+
+add_executable(wc_unit_tests
+  tests/unit/main.cpp
+  tests/unit/format_test.cpp)
+target_link_libraries(wc_unit_tests PRIVATE wc_core)
+add_test(NAME unit COMMAND wc_unit_tests)
