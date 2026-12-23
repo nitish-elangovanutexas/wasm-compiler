@@ -62,6 +62,11 @@ add_library(wc_core STATIC
 target_include_directories(wc_core PUBLIC src)
 target_link_libraries(wc_core PUBLIC wc_flags)
 
+# Random programs for differential testing.
+add_library(wc_gen STATIC src/gen/generator.cpp)
+target_include_directories(wc_gen PUBLIC src)
+target_link_libraries(wc_gen PRIVATE wc_flags)
+
 find_package(Threads REQUIRED)
 add_executable(wcc tools/wcc.cpp)
 target_link_libraries(wcc PRIVATE wc_core Threads::Threads)
@@ -90,6 +95,9 @@ if(WC_LLVM)
 
   target_link_libraries(wcc PRIVATE wc_llvm)
   target_compile_definitions(wcc PRIVATE WC_HAVE_LLVM)
+
+  add_executable(wc_difftest tools/difftest.cpp)
+  target_link_libraries(wc_difftest PRIVATE wc_gen wc_llvm Threads::Threads)
 endif()
 
 if(WC_FUZZ)
@@ -105,8 +113,9 @@ add_executable(wc_unit_tests
   tests/unit/format_test.cpp
   tests/unit/frontend_test.cpp
   tests/unit/interp_test.cpp
-  tests/unit/ir_test.cpp)
-target_link_libraries(wc_unit_tests PRIVATE wc_core)
+  tests/unit/ir_test.cpp
+  tests/unit/generator_test.cpp)
+target_link_libraries(wc_unit_tests PRIVATE wc_core wc_gen)
 add_test(NAME unit COMMAND wc_unit_tests)
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
@@ -123,6 +132,10 @@ if(WC_LLVM)
       COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tests/run_golden.py
               --wcc $<TARGET_FILE:wcc> --suite native --passes ${passes})
   endforeach()
+  # A short differential run; see CLAUDE.md for long ones.
+  add_test(NAME differential
+    COMMAND wc_difftest --seed 1 --count 150 --full
+            --keep ${CMAKE_BINARY_DIR})
   add_test(NAME native-llvm-O2
     COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tests/run_golden.py
             --wcc $<TARGET_FILE:wcc> --suite native --llvm-O2)
