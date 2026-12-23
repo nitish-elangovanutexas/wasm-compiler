@@ -44,6 +44,10 @@ add_library(wc_core STATIC
   src/core/diagnostic.cpp
   src/core/frontend.cpp
   src/core/interp.cpp
+  src/core/verifier.cpp
+  src/core/lower.cpp
+  src/core/ir.cpp
+  src/core/dominators.cpp
   src/core/lexer.cpp
   src/core/parser.cpp
   src/core/source.cpp
@@ -54,6 +58,7 @@ target_link_libraries(wc_core PUBLIC wc_flags)
 find_package(Threads REQUIRED)
 add_executable(wcc tools/wcc.cpp)
 target_link_libraries(wcc PRIVATE wc_core Threads::Threads)
+
 
 if(WC_FUZZ)
   add_executable(fuzz_frontend fuzz/fuzz_frontend.cpp)
