@@ -1,60 +1,77 @@
 # wasm-compiler
 
-A small statically typed language: C++20 compiler with an interpreter, and (in
-progress) an SSA IR, LLVM 18 native backend and later a Wasm backend.
-`SPEC.md` is normative; `DESIGN.md` is the plan and milestones.
+A small statically typed language: C++20 compiler with an interpreter, its own
+SSA IR and passes, and an LLVM 18 native backend. A Wasm backend comes later.
+`SPEC.md` is normative; `DESIGN.md` is the plan and milestones;
+`WALKTHROUGH.md` records decisions and real bugs.
 
 ## Commands
 
 ```sh
-cmake -S . -B build -G Ninja -DWC_WERROR=ON
+cmake -S . -B build -G Ninja -DWC_WERROR=ON      # -DWC_LLVM=OFF: no backend
 cmake --build build
-ctest --test-dir build --output-on-failure
+ctest --test-dir build -j "$(nproc)" --output-on-failure
 
 # after an intended change in output, then read the diff
-python3 tests/run_golden.py --wcc build/wcc --suite run --update   # tokens|ast|diag|run
+python3 tests/run_golden.py --wcc build/wcc --suite run --update  # tokens|ast|diag|run|ir
 
-# sanitizers
-cmake -S . -B build-asan -G Ninja -DWC_SANITIZE=ON -DCMAKE_CXX_COMPILER=clang++-18
+build/wc_difftest --seed 1 --count 1000 --full   # interpreter vs native, 8 variants
+build/wc_difftest --print 42                     # the program for a seed
+tests/mutation_check.py                          # can the random tests fail? (slow)
+bench/run.py --wcc build/wcc                     # rewrites bench/RESULTS.md; idle machine
 
-# fuzzing (seconds as the second argument)
+# sanitizers and fuzzing (seconds as the second argument)
 cmake -S . -B build-fuzz -G Ninja -DWC_FUZZ=ON -DCMAKE_CXX_COMPILER=clang++-18
-cmake --build build-fuzz && fuzz/run.sh build-fuzz 60
+cmake --build build-fuzz && ctest --test-dir build-fuzz -j "$(nproc)"
+fuzz/run.sh build-fuzz 60
 ```
 
 ## Layout
 
-- `src/core/`: front end and interpreter. No LLVM, no OS calls.
-- `src/runtime/shared.{h,cpp}`: trap messages, limits and number formatting used
-  by both the interpreter and native programs.
-- `tools/`: `wcc` command line. OS-specific code lives only here.
-- `tests/programs/`: sample programs; `tests/golden/`: tokens, AST, diagnostics;
-  `tests/unit/`: C++ tests with their own tiny harness.
-- `fuzz/`: libFuzzer target and dictionary.
+- `src/core/`: front end, interpreter, IR (`ir`, `lower`, `verifier`,
+  `dominators`) and passes (`constfold`, `cse`, `licm`, `inline`, `dce`,
+  `pipeline`). No LLVM, no OS calls.
+- `src/llvm/`: LLVM backend and linking.
+- `src/runtime/`: `shared.{h,cpp}` (trap messages, limits, number formatting) is
+  used by the interpreter and native programs; `native.cpp` is the runtime.
+- `src/gen/`: random program generator.
+- `tools/`: `wcc` and `wc_difftest`. OS-specific code lives here and in the
+  runtime and linker.
+- `tests/programs/`: sample programs; `tests/golden/`: tokens, AST, diagnostics,
+  IR; `tests/unit/`: C++ tests with their own tiny harness.
+- `fuzz/`, `bench/`.
 
 ## Invariants
 
 - The interpreter is the oracle. Change `SPEC.md` first when changing behaviour.
+- No pass may remove, duplicate or reorder a trap or a print. Ask
+  `ir::mayTrap` and check memory effects before moving or deleting.
+- Calls are bracketed by `enter`/`leave`; inlining keeps them.
 - Every recursive walk over syntax or types is bounded by `src/core/limits.h`.
   Hostile input gives a diagnostic, never a crash.
-- The interpreter recurses on the host stack. `tools/big_stack.h` reserves 1 GiB;
-  `tests/programs/deepest_stack.wc` uses about 480 MB in release and 690 MB under
-  ASan. Rerun it if `evaluate` or its callees get bigger frames.
+- The interpreter and native runtime use 2 GiB stacks. Nested indexing at full
+  recursion depth peaks near 911 MB of interpreter stack under ASan.
 - Limits in `SPEC.md` section 8 are language semantics, not tuning knobs.
 - Float ops are never contracted or reassociated (`-ffp-contract=off`).
+- In `src/gen/`, never draw from the random source twice in one expression:
+  C++ operand order is unspecified. A unit test pins the output hash.
 
 ## Conventions
 
 - C++20, `namespace wc`, two-space indent, `camelCase` functions, members end `_`.
 - Warnings are errors in CI. No external test dependencies.
 - Small logical commits, pushed to `main`.
+- Publish only measured numbers.
 
 ## Status
 
-Part 1 (milestone Dec 23-29: front end and interpreter): implemented, tests pass.
+- Part 1 (front end, interpreter): done.
+- Part 2 (SSA IR, passes, native backend, differential testing, benchmarks):
+  done.
+- Part 3 (Wasm emitter, playground): not started.
 
-CI: `.github/workflows/ci.yml` exists locally but is **not pushed**: the `gh`
-token lacks the `workflow` scope. Fix with
-`gh auth refresh -h github.com -s workflow`, then commit and push that directory.
+CI (`.github/workflows/ci.yml`): GCC, Clang, and ASan/UBSan with a 60 s fuzz
+run; a few minutes in total. Check with `gh run list`.
 
-Part 2 (SSA IR, native code, passes): not started.
+Next ideas, by benchmark impact: promote aggregate slots and register-friendly
+code at -O0, bounds-check elimination, removing redundant `enter`/`leave`.
