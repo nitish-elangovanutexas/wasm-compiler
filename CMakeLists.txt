@@ -32,8 +32,10 @@ endif()
 # The core library: no LLVM and no operating-system dependency, so that it can
 # later be built with Emscripten.
 add_library(wc_core STATIC
+  src/core/ast_printer.cpp
   src/core/diagnostic.cpp
   src/core/lexer.cpp
+  src/core/parser.cpp
   src/core/source.cpp
   src/runtime/shared.cpp)
 target_include_directories(wc_core PUBLIC src)
