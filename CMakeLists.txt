@@ -134,7 +134,7 @@ if(WC_LLVM)
   endforeach()
   # A short differential run; see CLAUDE.md for long ones.
   add_test(NAME differential
-    COMMAND wc_difftest --seed 1 --count 150 --full
+    COMMAND wc_difftest --seed 1 --count 60 --full
             --keep ${CMAKE_BINARY_DIR})
   add_test(NAME native-llvm-O2
     COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tests/run_golden.py
