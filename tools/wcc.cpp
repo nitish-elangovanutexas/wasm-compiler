@@ -2,7 +2,6 @@
 #include <cstdio>
 #include <string>
 
-#include "big_stack.h"
 #include "core/checker.h"
 #include "core/frontend.h"
 #include "core/interp.h"
@@ -201,6 +200,4 @@ int run(int argc, char **argv) {
 
 } // namespace
 
-int main(int argc, char **argv) {
-  return runOnBigStack([&] { return run(argc, argv); });
-}
+int main(int argc, char **argv) { return run(argc, argv); }
