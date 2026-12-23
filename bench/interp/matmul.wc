@@ -1,0 +1,30 @@
+struct Matrix { at: [[float; 64]; 64] }
+
+fn multiply(a: Matrix, b: Matrix) -> Matrix {
+    var c = Matrix { at: [[0.0; 64]; 64] };
+    var i = 0;
+    while (i < 64) {
+        var j = 0;
+        while (j < 64) {
+            var k = 0;
+            while (k < 64) {
+                c.at[i][j] = c.at[i][j] + a.at[i][k] * b.at[k][j];
+                k = k + 1;
+            }
+            j = j + 1;
+        }
+        i = i + 1;
+    }
+    return c;
+}
+
+fn main() {
+    var a = Matrix { at: [[1.0 / 64.0; 64]; 64] };
+    var m = a;
+    var n = 0;
+    while (n < 5) {
+        m = multiply(m, a);
+        n = n + 1;
+    }
+    print(m.at[63][63]);
+}

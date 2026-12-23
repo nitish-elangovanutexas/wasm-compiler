@@ -13,7 +13,7 @@ fn main() {
     var energy = 0.0;
     var bounces = 0;
     var i = 0;
-    while (i < 5000000) {
+    while (i < 50000000) {
         p.at = add(p.at, scale(p.speed, 0.001));
         if (dot(p.at, p.at) > 4.0) {
             p.speed = scale(p.speed, -1.0);
