@@ -40,9 +40,35 @@ jobs:
         run: cmake --build build
       - name: Test
         run: ctest --test-dir build --output-on-failure -j "$(nproc)"
+      - name: Check the playground examples
+        run: python3 tests/check_examples.py --wcc build/wcc
       - name: Differential test the Wasm backend
         if: matrix.name == 'gcc'
         run: build/wc_difftest --seed 1000 --count 5000 --full --target wasm
       - name: Fuzz the front end
         if: matrix.name == 'asan-ubsan-fuzz'
         run: fuzz/run.sh build 60
+
+  playground:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: ./.github/actions/build-site
+      - name: Build the native compiler to compare with
+        run: |
+          cmake -S . -B build -DWC_LLVM=OFF
+          cmake --build build --target wcc -j "$(nproc)"
+      - name: Test the playground in Chrome
+        run: |
+          google-chrome --version
+          node tests/web/browser_test.mjs --site build-web/site --wcc build/wcc --screenshots shots
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots
+          path: shots
+          if-no-files-found: ignore

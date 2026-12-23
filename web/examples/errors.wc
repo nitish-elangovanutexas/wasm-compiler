@@ -1,0 +1,17 @@
+// Compile errors point at the source, with a code. Fix them one at a time.
+
+struct Item { price: float, count: int }
+
+fn total(item: Item) -> float {
+    return item.price * item.count;      // mismatched types
+}
+
+fn main() {
+    var item = Item { price: 2.5, count: 4 };
+    var sum: float;
+    if (item.count > 0) {
+        sum = total(item);
+    }
+    print(sum);                          // not assigned on every path
+    print(item.weight);                  // no such field
+}

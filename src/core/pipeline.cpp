@@ -46,7 +46,8 @@ std::optional<std::vector<Pass>> parsePasses(std::string_view list) {
   return result;
 }
 
-std::string optimize(ir::Module &m, const std::vector<Pass> &enabled) {
+std::string optimize(ir::Module &m, const std::vector<Pass> &enabled,
+                     const std::function<void(Pass)> &after) {
   // Inlining turns parameter copies into local ones, which promotion can then
   // remove, and both expose constants and redundancy to the later passes.
   // Hoisting can expose more of both. Bounds checks go after everything that
@@ -80,6 +81,8 @@ std::string optimize(ir::Module &m, const std::vector<Pass> &enabled) {
     std::string error = ir::verify(m);
     if (!error.empty())
       return std::string("after ") + name(pass) + ": " + error;
+    if (after)
+      after(pass);
   }
   return {};
 }

@@ -2,6 +2,7 @@
 // reorder anything that can trap or print.
 #pragma once
 
+#include <functional>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -30,7 +31,8 @@ bool eliminateDeadCode(ir::Function &f);
 
 // Runs the enabled passes in the fixed pipeline order, verifying the module
 // after each one. Returns an empty string, or a verifier error naming the pass,
-// which is always a compiler bug.
-std::string optimize(ir::Module &m, const std::vector<Pass> &enabled);
+// which is always a compiler bug. `after` is called for each pass that ran.
+std::string optimize(ir::Module &m, const std::vector<Pass> &enabled,
+                     const std::function<void(Pass)> &after = {});
 
 } // namespace wc

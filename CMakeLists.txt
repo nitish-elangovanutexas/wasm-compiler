@@ -73,6 +73,37 @@ add_library(wc_wasm STATIC
   src/wasm/text.cpp)
 target_link_libraries(wc_wasm PUBLIC wc_core)
 
+# What the browser playground shows about a program.
+add_library(wc_playground STATIC src/web/playground.cpp)
+target_link_libraries(wc_playground PUBLIC wc_wasm)
+
+# The playground: `emcmake cmake -S . -B build-web -DWC_LLVM=OFF`, then build
+# the `site` target; serve build-web/site.
+if(EMSCRIPTEN)
+  add_executable(compiler src/web/exports.cpp)
+  target_link_libraries(compiler PRIVATE wc_playground)
+  target_link_options(compiler PRIVATE
+    --no-entry
+    -sMODULARIZE=1 -sEXPORT_ES6=1 -sENVIRONMENT=worker,node
+    -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=8MB
+    -sEXPORTED_RUNTIME_METHODS=ccall,HEAPU8
+    -sEXPORTED_FUNCTIONS=_wc_compile,_wc_module,_wc_module_size,_wc_interpret)
+  file(GLOB_RECURSE site_files CONFIGURE_DEPENDS RELATIVE ${CMAKE_SOURCE_DIR}/web
+       web/*.html web/*.css web/*.js web/*.svg web/*.json web/*.wc)
+  set(copies "")
+  foreach(f ${site_files})
+    add_custom_command(OUTPUT ${CMAKE_BINARY_DIR}/site/${f}
+      COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/web/${f}
+              ${CMAKE_BINARY_DIR}/site/${f}
+      DEPENDS ${CMAKE_SOURCE_DIR}/web/${f})
+    list(APPEND copies ${CMAKE_BINARY_DIR}/site/${f})
+  endforeach()
+  set_target_properties(compiler PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/site)
+  add_custom_target(site ALL DEPENDS compiler ${copies})
+  return()
+endif()
+
 # Random programs for differential testing.
 add_library(wc_gen STATIC src/gen/generator.cpp)
 target_include_directories(wc_gen PUBLIC src)
@@ -132,8 +163,9 @@ add_executable(wc_unit_tests
   tests/unit/frontend_test.cpp
   tests/unit/interp_test.cpp
   tests/unit/ir_test.cpp
-  tests/unit/generator_test.cpp)
-target_link_libraries(wc_unit_tests PRIVATE wc_core wc_gen)
+  tests/unit/generator_test.cpp
+  tests/unit/playground_test.cpp)
+target_link_libraries(wc_unit_tests PRIVATE wc_playground wc_gen)
 add_test(NAME unit COMMAND wc_unit_tests)
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
