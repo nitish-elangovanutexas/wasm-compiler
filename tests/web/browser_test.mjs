@@ -191,13 +191,14 @@ async function screenshot(name, scheme) {
 
 // ---- The tests ----
 
-// Deep recursion with large frames: a browser may not have the stack for it,
-// and the page must then give the same result from the interpreter.
+// Deep recursion with large frames: more stack than Chrome gives a worker, so
+// the page must give the same result from the interpreter. The divisions, which
+// could trap, have to happen before the call, keeping 300 values alive over it.
 function deepProgram() {
-  const names = Array.from({ length: 60 }, (_, i) => `v${i}`);
+  const names = Array.from({ length: 300 }, (_, i) => `v${i}`);
   return `fn down(n: int) -> int {
     if (n == 0) { return 0; }
-${names.map((v, i) => `    var ${v} = n * ${i + 3};`).join('\n')}
+${names.map((v, i) => `    var ${v} = (n * ${i + 3}) / (n + ${i + 1});`).join('\n')}
     var below = down(n - 1);
     return below + ${names.join(' + ')};
 }
@@ -251,6 +252,7 @@ try {
   await setSource(deepProgram());
   const deep = await runToEnd();
   check(deep.text === expected(deepProgram()), 'deep recursion', js(deep.text));
+  check(deep.interpreted, 'deep recursion falls back to the interpreter', deep.status);
   console.log(`deep recursion: ${deep.status}${deep.interpreted ? ' (interpreter)' : ''}`);
 
   // Every view, on the optimizer example.
@@ -285,7 +287,9 @@ try {
   const unoptimized = await runToEnd();
   check(unoptimized.text === '24\n140\n', 'output without passes', js(unoptimized.text));
 
+  await evaluate(`document.querySelectorAll('#passes input').forEach((b) => b.click())`);
   await chooseExample('life.wc');
+  await click('[data-view="output"]');
   await runToEnd();
   await screenshot('playground', 'light');
 
