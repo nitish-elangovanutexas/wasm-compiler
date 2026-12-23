@@ -36,6 +36,11 @@ endif()
 if(WC_FUZZ)
   target_compile_options(wc_flags INTERFACE -fsanitize=fuzzer-no-link)
 endif()
+if(EMSCRIPTEN)
+  # The parser and interpreter use exceptions, which Emscripten drops by default.
+  target_compile_options(wc_flags INTERFACE -fwasm-exceptions)
+  target_link_options(wc_flags INTERFACE -fwasm-exceptions)
+endif()
 
 # The core library: no LLVM and no operating-system dependency, so that it can
 # later be built with Emscripten.
