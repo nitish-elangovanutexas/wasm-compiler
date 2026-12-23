@@ -200,7 +200,8 @@ function deepProgram() {
     if (n == 0) { return 0; }
 ${names.map((v, i) => `    var ${v} = (n * ${i + 3}) / (n + ${i + 1});`).join('\n')}
     var below = down(n - 1);
-    return below + ${names.join(' + ')};
+${names.map((v) => `    below = below + ${v};`).join('\n')}
+    return below;
 }
 fn main() { print(down(4998)); }
 `;
