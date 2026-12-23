@@ -277,6 +277,17 @@ private:
     case Opcode::Enter:
       enter(i);
       return nullptr;
+    case Opcode::Check: {
+      llvm::Value *depth = b_.CreateLoad(b_.getInt32Ty(), depth_);
+      llvm::Value *words = b_.CreateLoad(b_.getInt64Ty(), words_);
+      llvm::Value *over = b_.CreateOr(
+          b_.CreateICmpUGT(b_.CreateAdd(depth, b_.getInt32(i.index)),
+                           b_.getInt32(kMaxCallDepth)),
+          b_.CreateICmpUGT(b_.CreateAdd(words, b_.getInt64(i.words)),
+                           b_.getInt64(kMaxStackWords)));
+      trapIf(over, TrapKind::StackOverflow, i.offset);
+      return nullptr;
+    }
     case Opcode::Leave: {
       llvm::Value *depth = b_.CreateLoad(b_.getInt32Ty(), depth_);
       llvm::Value *words = b_.CreateLoad(b_.getInt64Ty(), words_);
