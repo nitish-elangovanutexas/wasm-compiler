@@ -1,0 +1,43 @@
+# Runs the benchmarks on a GitHub-hosted machine, where the native and Wasm
+# backends can be measured side by side. Start it with `gh workflow run bench`
+# and fetch bench/RESULTS.md from the run's artifact.
+name: bench
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['bench/**']
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ninja-build llvm-18-dev libzstd-dev zlib1g-dev
+      - name: Build this compiler and the one from the native backend milestone
+        run: |
+          cmake -S . -B build -G Ninja
+          cmake --build build --target wcc
+          git worktree add ../baseline 30453ee
+          cmake -S ../baseline -B ../baseline/build -G Ninja
+          cmake --build ../baseline/build --target wcc
+      - name: Measure
+        run: |
+          python3 bench/run.py --wcc build/wcc --baseline ../baseline/build/wcc --runs 7 \
+            --note "A GitHub-hosted ubuntu-24.04 runner: a shared virtual machine."
+      - uses: actions/upload-artifact@v7
+        with:
+          name: results
+          path: bench/RESULTS.md

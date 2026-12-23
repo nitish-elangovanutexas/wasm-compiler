@@ -1,8 +1,11 @@
 // Runs compiled modules under Node, behaving like a native program: printed
 // text on stdout, a trap line on stderr and exit status 101.
 //
-//   node wasm_host.mjs FILE.wasm
+//   node wasm_host.mjs [--time] FILE.wasm
 //   node wasm_host.mjs --serve
+//
+// --time adds a last line to stderr, "main-ms N": how long compiling,
+// instantiating and running the module took, without the start of Node.
 //
 // --serve reads one path per line and answers each with a line
 // "STATUS OUTBYTES ERRBYTES" followed by those bytes, so that differential
@@ -24,10 +27,13 @@ const STACK_MB = 256;
 function execute(path) {
   let out = '';
   try {
-    const result = run(readFileSync(path), (line) => {
+    const bytes = readFileSync(path);
+    const start = performance.now();
+    const result = run(bytes, (line) => {
       out += line;
     });
-    if (result.status === 'ok') return { status: 0, out, err: '' };
+    const ms = performance.now() - start;
+    if (result.status === 'ok') return { status: 0, out, err: '', ms };
     if (result.status === 'trap') {
       return { status: TRAP_STATUS, out, err: result.message };
     }
@@ -67,16 +73,20 @@ if (!isMainThread) {
   });
   lines.on('line', (path) => worker.postMessage(path));
   lines.on('close', () => worker.terminate());
-} else if (process.argv.length === 3) {
+} else {
+  const timed = process.argv[2] === '--time';
+  const files = process.argv.slice(timed ? 3 : 2);
+  if (files.length !== 1) {
+    process.stderr.write('usage: node wasm_host.mjs [--time] FILE.wasm | --serve\n');
+    process.exit(2);
+  }
   const worker = startWorker();
-  worker.on('message', ({ status, out, err }) => {
+  worker.on('message', ({ status, out, err, ms }) => {
     writeAll(1, Buffer.from(out));
     writeAll(2, Buffer.from(err));
+    if (timed && ms !== undefined) writeAll(2, Buffer.from(`main-ms ${ms}\n`));
     process.exitCode = status;
     worker.terminate();
   });
-  worker.postMessage(process.argv[2]);
-} else {
-  process.stderr.write('usage: node wasm_host.mjs FILE.wasm | --serve\n');
-  process.exitCode = 2;
+  worker.postMessage(files[0]);
 }
