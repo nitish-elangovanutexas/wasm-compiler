@@ -70,6 +70,10 @@ function compile() {
       state.result = result;
       showDiagnostics();
       highlight();
+      if (!state.running) {
+        const errors = result.diagnostics.length;
+        setStatus(errors ? `${errors} compile error${errors > 1 ? 's' : ''}` : 'Ready', errors > 0);
+      }
       if (state.view !== 'output') render();
     }
     return result;
@@ -104,6 +108,7 @@ function append(text, kind = '') {
     }
   }
   if (state.view !== 'output') return;
+  view.querySelector('.hint')?.remove();
   const atBottom = view.scrollHeight - view.scrollTop - view.clientHeight < 40;
   for (const c of state.output.slice(view.childElementCount)) {
     view.append(element('span', c.text, c.kind));
@@ -114,7 +119,7 @@ function append(text, kind = '') {
 function clearOutput() {
   state.output = [];
   state.outputLines = 0;
-  if (state.view === 'output') view.replaceChildren();
+  if (state.view === 'output') render();
 }
 
 function setRunning(running) {
@@ -213,6 +218,9 @@ function render() {
   view.replaceChildren();
   if (state.view === 'output') {
     for (const c of state.output) view.append(element('span', c.text, c.kind));
+    if (!state.output.length && !state.running) {
+      view.append(element('span', 'Press Run (Ctrl+Enter) to see what the program prints.', 'note hint'));
+    }
     return;
   }
   if (!result) return;
@@ -267,6 +275,11 @@ function renderIr(result) {
     run.push(line.text || ' ');
   }
   flush();
+  // Show the first change, which may be far down.
+  const first = view.querySelector('.added, .removed');
+  view.scrollTop = first
+      ? Math.max(0, first.getBoundingClientRect().top - view.getBoundingClientRect().top - 60)
+      : 0;
 }
 
 // ---- Editor ----
