@@ -1,0 +1,24 @@
+// wcc: --passes=cse
+fn f(a: int, b: int, xs: [int; 4]) -> int {
+    var x = a * b + a * b;
+    var y = b * a;
+    var z = a - b;
+    var w = b - a;
+    var d = a / b;
+    if (a > 0) {
+        d = d + a / b;
+    } else {
+        print(a * a);
+    }
+    print(a * a);
+    var v = xs[a] + xs[a];
+    xs[a] = 0;
+    v = v + xs[a];
+    print(1.0 / 0.0);
+    print(1.0 / -0.0);
+    return x + y + z + w + d + v;
+}
+
+fn main() {
+    print(f(1, 2, [1, 2, 3, 4]));
+}

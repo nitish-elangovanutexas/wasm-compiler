@@ -1,0 +1,57 @@
+function @main() -> void frame 10 {
+  slot $0 : [int; 3]
+  slot $1 : [int; 3]
+b0:
+  %0 = const 0 : int
+  %1 = slot.addr $0 : &[int; 3]
+  %2 = elem.addr %1, %0 : &int @3:17
+  %3 = const 3 : int
+  store %2, %3
+  %4 = const 1 : int
+  %5 = slot.addr $0 : &[int; 3]
+  %6 = elem.addr %5, %4 : &int @3:17
+  %7 = const 5 : int
+  store %6, %7
+  %8 = const 2 : int
+  %9 = slot.addr $0 : &[int; 3]
+  %10 = elem.addr %9, %8 : &int @3:17
+  %11 = const 7 : int
+  store %10, %11
+  %12 = slot.addr $0 : &[int; 3]
+  %13 = slot.addr $1 : &[int; 3]
+  copy %13, %12
+  %14 = const 6 : int
+  %15 = const 0 : int
+  %16 = const 0 : int
+  %17 = const 0 : int
+  %18 = mul %14, %14 : int
+  %19 = const 2 : int
+  %20 = sdiv %14, %19 : int @11:35
+  %21 = slot.addr $1 : &[int; 3]
+  %22 = const 1 : int
+  %23 = elem.addr %21, %22 : &int @11:46
+  %24 = load %23 : int
+  %25 = slot.addr $1 : &[int; 3]
+  %26 = const 1 : int
+  br b1
+b1:  ; preds b0 b2
+  %27 = phi [%16, b0], [%38, b2] : int
+  %28 = phi [%17, b0], [%37, b2] : int
+  %29 = lt %27, %15 : bool
+  condbr %29, b2, b3
+b2:  ; preds b1
+  print %27
+  %30 = add %28, %18 : int
+  %31 = add %30, %20 : int
+  %32 = add %31, %24 : int
+  %33 = sdiv %14, %15 : int @13:27
+  %34 = add %32, %33 : int
+  %35 = elem.addr %25, %14 : &int @13:38
+  %36 = load %35 : int
+  %37 = add %34, %36 : int
+  %38 = add %27, %26 : int
+  br b1
+b3:  ; preds b1
+  print %28
+  ret
+}

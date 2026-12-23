@@ -1,0 +1,21 @@
+// wcc: --passes=constfold
+fn main() {
+    print(2 + 3 * 4 - 1);
+    print(9223372036854775807 + 1);
+    print(-9223372036854775808 % -1);
+    print(-(0.0));
+    print(float(3) / 0.0);
+    print(int(1e300));
+    print(1 < 2 && 2.0 >= 3.0);
+    var x = 10;
+    if (x > 5) {
+        x = x * 2;
+    } else {
+        x = 0;
+    }
+    print(x);
+    // These trap, so they are not folded.
+    print(1 / 0);
+    print(1 % 0);
+    print(-9223372036854775808 / -1);
+}

@@ -1,0 +1,15 @@
+// wcc: --passes=all
+fn square(x: int) -> int {
+    return x * x;
+}
+
+fn main() {
+    var total = 0;
+    var i = 0;
+    while (i < 10) {
+        var dead = square(i) * 0;
+        total = total + square(3) + square(i) + square(i);
+        i = i + 1;
+    }
+    print(total);
+}

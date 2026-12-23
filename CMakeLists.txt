@@ -88,6 +88,8 @@ if(WC_LLVM)
   target_link_libraries(wc_llvm PUBLIC wc_core PRIVATE LLVM)
   add_dependencies(wc_llvm wc_runtime)
 
+  target_link_libraries(wcc PRIVATE wc_llvm)
+  target_compile_definitions(wcc PRIVATE WC_HAVE_LLVM)
 endif()
 
 if(WC_FUZZ)
@@ -102,13 +104,26 @@ add_executable(wc_unit_tests
   tests/unit/main.cpp
   tests/unit/format_test.cpp
   tests/unit/frontend_test.cpp
-  tests/unit/interp_test.cpp)
+  tests/unit/interp_test.cpp
+  tests/unit/ir_test.cpp)
 target_link_libraries(wc_unit_tests PRIVATE wc_core)
 add_test(NAME unit COMMAND wc_unit_tests)
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
-foreach(suite tokens ast diag run)
+foreach(suite tokens ast diag run ir)
   add_test(NAME golden-${suite}
     COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tests/run_golden.py
             --wcc $<TARGET_FILE:wcc> --suite ${suite})
 endforeach()
+
+if(WC_LLVM)
+  # Every sample program, compiled: each pass alone, none, all, and LLVM -O2.
+  foreach(passes none inline constfold cse licm dce all)
+    add_test(NAME native-${passes}
+      COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tests/run_golden.py
+              --wcc $<TARGET_FILE:wcc> --suite native --passes ${passes})
+  endforeach()
+  add_test(NAME native-llvm-O2
+    COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tests/run_golden.py
+            --wcc $<TARGET_FILE:wcc> --suite native --llvm-O2)
+endif()

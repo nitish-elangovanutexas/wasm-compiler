@@ -1,0 +1,15 @@
+// wcc: --passes=none
+struct P { xs: [int; 3], on: bool }
+
+fn flip(p: P) -> P {
+    p.on = !p.on;
+    return p;
+}
+
+fn main() {
+    var p = P { xs: [0; 3], on: false };
+    p.xs[1] = 5;
+    p = flip(p);
+    print(p.xs[1]);
+    print([1, 2][p.xs[0]]);
+}

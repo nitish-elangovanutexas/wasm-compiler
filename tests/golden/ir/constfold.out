@@ -1,0 +1,67 @@
+function @main() -> void frame 1 {
+b0:
+  %0 = const 2 : int
+  %1 = const 3 : int
+  %2 = const 4 : int
+  %3 = const 12 : int
+  %4 = const 14 : int
+  %5 = const 1 : int
+  %6 = const 13 : int
+  print %6
+  %7 = const 9223372036854775807 : int
+  %8 = const 1 : int
+  %9 = const -9223372036854775808 : int
+  print %9
+  %10 = const -9223372036854775808 : int
+  %11 = const 1 : int
+  %12 = const -1 : int
+  %13 = const 0 : int
+  print %13
+  %14 = const 0.0 : float
+  %15 = const -0.0 : float
+  print %15
+  %16 = const 3 : int
+  %17 = const 3.0 : float
+  %18 = const 0.0 : float
+  %19 = const inf : float
+  print %19
+  %20 = const 1e+300 : float
+  %21 = const 9223372036854775807 : int
+  print %21
+  %22 = const 1 : int
+  %23 = const 2 : int
+  %24 = const true : bool
+  %25 = const false : bool
+  br b1
+b1:  ; preds b0
+  %26 = const 2.0 : float
+  %27 = const 3.0 : float
+  %28 = const false : bool
+  br b2
+b2:  ; preds b1
+  print %28
+  %29 = const 10 : int
+  %30 = const 5 : int
+  %31 = const true : bool
+  br b3
+b3:  ; preds b2
+  %32 = const 2 : int
+  %33 = const 20 : int
+  br b4
+b4:  ; preds b3
+  print %33
+  %34 = const 1 : int
+  %35 = const 0 : int
+  %36 = sdiv %34, %35 : int @18:13
+  print %36
+  %37 = const 1 : int
+  %38 = const 0 : int
+  %39 = srem %37, %38 : int @19:13
+  print %39
+  %40 = const -9223372036854775808 : int
+  %41 = const 1 : int
+  %42 = const -1 : int
+  %43 = sdiv %40, %42 : int @20:32
+  print %43
+  ret
+}
