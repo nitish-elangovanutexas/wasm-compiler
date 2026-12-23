@@ -1,0 +1,24 @@
+// Index arithmetic with parts that do not change inside the inner loop.
+fn main() {
+    var grid = [0; 4096];
+    var width = 64;
+    var scale = 3;
+    var offset = 17;
+    var total = 0;
+    var round = 0;
+    while (round < 30000) {
+        var y = 0;
+        while (y < 64) {
+            var x = 0;
+            while (x < 64) {
+                var at = (y * width + x) % 4096;
+                grid[at] = grid[at] + x * (scale * scale + offset) + y * (width - offset) + round * scale;
+                total = total + grid[at] % (width * scale + offset);
+                x = x + 1;
+            }
+            y = y + 1;
+        }
+        round = round + 1;
+    }
+    print(total);
+}

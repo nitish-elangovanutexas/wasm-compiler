@@ -1,0 +1,22 @@
+// Sieve of Eratosthenes, repeated.
+fn main() {
+    var total = 0;
+    var round = 0;
+    while (round < 4000) {
+        var composite = [false; 30000];
+        var i = 2;
+        while (i < 30000) {
+            if (!composite[i]) {
+                total = total + 1;
+                var j = i * i;
+                while (j < 30000) {
+                    composite[j] = true;
+                    j = j + i;
+                }
+            }
+            i = i + 1;
+        }
+        round = round + 1;
+    }
+    print(total);
+}

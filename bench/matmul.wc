@@ -1,0 +1,41 @@
+// Dense matrix multiplication, passing whole matrices by value.
+fn multiply(a: [[float; 64]; 64], b: [[float; 64]; 64]) -> [[float; 64]; 64] {
+    var c = [[0.0; 64]; 64];
+    var i = 0;
+    while (i < 64) {
+        var j = 0;
+        while (j < 64) {
+            var sum = 0.0;
+            var k = 0;
+            while (k < 64) {
+                sum = sum + a[i][k] * b[k][j];
+                k = k + 1;
+            }
+            c[i][j] = sum;
+            j = j + 1;
+        }
+        i = i + 1;
+    }
+    return c;
+}
+
+fn main() {
+    var a = [[0.0; 64]; 64];
+    var i = 0;
+    while (i < 64) {
+        var j = 0;
+        while (j < 64) {
+            a[i][j] = float((i * 7 + j * 3) % 11) / 64.0;
+            j = j + 1;
+        }
+        i = i + 1;
+    }
+    var m = a;
+    var round = 0;
+    while (round < 600) {
+        m = multiply(a, m);
+        round = round + 1;
+    }
+    print(m[0][0]);
+    print(m[63][63]);
+}
