@@ -1,0 +1,54 @@
+function @main() -> void frame 15 {
+  slot $0 : [int; 3]
+  slot $1 : [int; 3]
+b0:
+  %0 = const 0 : int
+  %1 = slot.addr $0 : &[int; 3]
+  %2 = elem.addr %1, %0 : &int @3:13
+  %3 = const 1 : int
+  store %2, %3
+  %4 = const 1 : int
+  %5 = slot.addr $0 : &[int; 3]
+  %6 = elem.addr %5, %4 : &int @3:13
+  %7 = const 2 : int
+  store %6, %7
+  %8 = const 2 : int
+  %9 = slot.addr $0 : &[int; 3]
+  %10 = elem.addr %9, %8 : &int @3:13
+  %11 = const 3 : int
+  store %10, %11
+  %12 = slot.addr $0 : &[int; 3]
+  %13 = slot.addr $1 : &[int; 3]
+  copy %13, %12
+  %14 = const 0 : int
+  br b1
+b1:  ; preds b0 b2
+  %15 = phi [%14, b0], [%19, b2] : int
+  %16 = const 5 : int
+  %17 = lt %15, %16 : bool
+  condbr %17, b2, b3
+b2:  ; preds b1
+  %18 = const 1 : int
+  %19 = add %15, %18 : int
+  br b1
+b3:  ; preds b1
+  %20 = const 0 : int
+  br b4
+b4:  ; preds b3 b5
+  %21 = phi [%20, b3], [%25, b5] : int
+  %22 = const 3 : int
+  %23 = lt %21, %22 : bool
+  condbr %23, b5, b6
+b5:  ; preds b4
+  %24 = const 1 : int
+  %25 = add %21, %24 : int
+  br b4
+b6:  ; preds b4
+  %26 = const 10 : int
+  %27 = sdiv %26, %15 : int @16:16
+  %28 = const 10 : int
+  %29 = srem %28, %15 : int @17:16
+  %30 = slot.addr $1 : &[int; 3]
+  %31 = elem.addr %30, %15 : &int @18:14
+  ret
+}

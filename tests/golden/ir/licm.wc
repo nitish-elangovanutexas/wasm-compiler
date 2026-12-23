@@ -1,0 +1,17 @@
+// wcc: --passes=licm
+fn main() {
+    var table = [3, 5, 7];
+    var a = 6;
+    var b = 0;
+    var i = 0;
+    var total = 0;
+    while (i < b) {
+        print(i);
+        // Hoisted: cannot trap.
+        total = total + a * a + a / 2 + table[1];
+        // Not hoisted: would trap before the print, or when the loop never runs.
+        total = total + a / b + table[a];
+        i = i + 1;
+    }
+    print(total);
+}

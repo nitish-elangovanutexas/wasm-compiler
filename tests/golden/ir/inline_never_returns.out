@@ -1,0 +1,57 @@
+function @spin() -> int frame 0 {
+b0:
+  br b1
+b1:  ; preds b0 b2
+  br b2
+b2:  ; preds b1
+  br b1
+}
+
+function @one() -> int frame 0 {
+b0:
+  %0 = const 1 : int
+  ret %0
+}
+
+function @main() -> void frame 0 {
+b0:
+  enter 0 @11:11
+  br b12
+b1:  ; preds b9
+  enter 0 @13:15
+  br b6
+b2:  ; preds b9
+  br b3
+b3:  ; preds b2
+  enter 0 @16:11
+  br b5
+b4:  ; preds b5
+  leave 0
+  print %0
+  ret
+b5:  ; preds b3
+  %0 = const 1 : int
+  br b4
+b6:  ; preds b1
+  br b7
+b7:  ; preds b6 b8
+  br b8
+b8:  ; preds b7
+  br b7
+b9:  ; preds b10
+  leave 0
+  %1 = const 1 : int
+  %2 = gt %3, %1 : bool
+  condbr %2, b1, b2
+b10:  ; preds b11
+  %3 = const 1 : int
+  br b9
+b11:  ; preds b12
+  leave 0
+  print %4
+  enter 0 @12:9
+  br b10
+b12:  ; preds b0
+  %4 = const 1 : int
+  br b11
+}

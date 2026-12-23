@@ -1,0 +1,27 @@
+// wcc: --passes=inline
+struct V { x: int, y: int }
+
+fn swap(v: V) -> V {
+    return V { x: v.y, y: v.x };
+}
+
+fn clamp(n: int) -> int {
+    if (n < 0) {
+        return 0;
+    }
+    return n;
+}
+
+// Recursive, so never inlined.
+fn down(n: int) -> int {
+    if (n == 0) {
+        return 0;
+    }
+    return down(n - 1);
+}
+
+fn main() {
+    var v = swap(V { x: 1, y: 2 });
+    print(clamp(v.x - 5));
+    print(down(3));
+}

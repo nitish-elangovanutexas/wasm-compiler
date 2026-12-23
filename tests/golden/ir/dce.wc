@@ -1,0 +1,22 @@
+// wcc: --passes=dce
+fn main() {
+    var a = [1, 2, 3];
+    var i = 0;
+    while (i < 5) {
+        i = i + 1;
+    }
+    var unused = i * 7 + 2;
+    var sum = 0;
+    var k = 0;
+    while (k < 3) {
+        sum = sum + k;
+        k = k + 1;
+    }
+    // Unused, but each can trap, so each stays.
+    var q = 10 / i;
+    var r = 10 % i;
+    var e = a[i];
+    // Cannot trap: removed.
+    var s = i / 2;
+    var t = a[1];
+}

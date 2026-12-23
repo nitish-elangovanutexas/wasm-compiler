@@ -1,0 +1,17 @@
+// wcc: --passes=inline
+fn spin() -> int {
+    while (true) {}
+}
+
+fn one() -> int {
+    return 1;
+}
+
+fn main() {
+    print(one());
+    if (one() > 1) {
+        print(spin());
+        print(one());
+    }
+    print(one());
+}
