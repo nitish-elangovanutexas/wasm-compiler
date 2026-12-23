@@ -1,0 +1,17 @@
+// The deepest call is to a tiny leaf that the inliner removes. The recursion
+// check must survive inlining: the first line of output, then a trap.
+fn leaf(x: int) -> int {
+    return x + 1;
+}
+
+fn down(n: int) -> int {
+    if (n == 0) {
+        return leaf(0);
+    }
+    return down(n - 1);
+}
+
+fn main() {
+    print(down(4997));
+    print(down(4998));
+}

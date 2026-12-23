@@ -1,0 +1,4 @@
+1
+--- stderr ---
+trap: stack overflow at 9:16
+--- exit 101 ---

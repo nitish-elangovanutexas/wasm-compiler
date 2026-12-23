@@ -32,7 +32,7 @@ using OutputSink = std::function<void(std::string_view)>;
 //
 // The interpreter recurses on the host stack: up to kMaxCallDepth program
 // frames, each at most kMaxNesting syntax levels deep. The caller must provide
-// a large stack (the command line tools use 1 GiB of address space).
+// a large stack (the command line tools reserve 2 GiB of address space).
 RunResult interpret(const Program &program, const OutputSink &out,
                     const InterpOptions &options = {});
 

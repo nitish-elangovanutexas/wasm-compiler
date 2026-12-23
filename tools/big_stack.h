@@ -11,7 +11,7 @@
 
 namespace wc {
 
-inline constexpr std::size_t kToolStackBytes = std::size_t{1} << 30;
+inline constexpr std::size_t kToolStackBytes = std::size_t{2} << 30;
 
 inline int runOnBigStack(const std::function<int()> &body) {
   struct Context {
@@ -33,7 +33,7 @@ inline int runOnBigStack(const std::function<int()> &body) {
       &context);
   pthread_attr_destroy(&attributes);
   if (failed) {
-    std::fprintf(stderr, "error: cannot create a thread with a 1 GiB stack\n");
+    std::fprintf(stderr, "error: cannot create a thread with a 2 GiB stack\n");
     return 2;
   }
   pthread_join(thread, nullptr);
