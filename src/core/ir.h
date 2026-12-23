@@ -36,6 +36,7 @@ enum class Opcode : std::uint8_t {
   Copy,      // (destination address, source address) of one aggregate
   Splat,     // (array address, scalar or element address): fill every element
   Enter,     // recursion-limit check for a call with `words` of frame; may trap
+  Check,     // the test alone, for `index` calls of `words` in all; may trap
   Leave,     // undoes the matching Enter
   Call,      // function `index`; operands are [result address,] arguments
   Print,     // (scalar)

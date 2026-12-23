@@ -1,0 +1,29 @@
+// wcc: --passes=inline,frames
+fn leaf(x: int) -> int {
+    return x + 1;
+}
+
+// Not recursive and only called where the counters have a small bound.
+fn plain(n: int) -> int {
+    var i = 0;
+    var sum = 0;
+    while (i < n) {
+        sum = sum + leaf(i) + leaf(i) * leaf(i) + leaf(sum) + leaf(sum) + leaf(sum) + leaf(sum) + leaf(sum) + leaf(sum) + leaf(sum) + leaf(sum) + leaf(sum) + leaf(sum) + leaf(sum) + leaf(sum) + leaf(sum) + leaf(sum) + leaf(sum) + leaf(sum) + leaf(sum) + leaf(sum);
+        i = i + 1;
+    }
+    return sum;
+}
+
+fn down(n: int) -> int {
+    if (n == 0) {
+        // One test covers the second inlined call.
+        return leaf(n) + leaf(n);
+    }
+    return down(n - 1) + leaf(n); // The real call keeps enter and leave.
+}
+
+fn main() {
+    print(plain(3));
+    print(down(3));
+    print(leaf(1));
+}

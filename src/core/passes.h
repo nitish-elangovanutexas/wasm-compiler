@@ -11,7 +11,7 @@
 
 namespace wc {
 
-enum class Pass { Inline, Promote, ConstFold, Cse, Licm, Bce, Dce };
+enum class Pass { Inline, Promote, ConstFold, Cse, Licm, Bce, Frames, Dce };
 
 const char *name(Pass pass);
 std::vector<Pass> allPasses();
@@ -25,6 +25,7 @@ bool foldConstants(ir::Function &f);
 bool eliminateCommonSubexpressions(ir::Function &f);
 bool hoistLoopInvariants(ir::Function &f);
 bool eliminateBoundsChecks(ir::Function &f);
+bool reduceFrameChecks(ir::Module &m);
 bool eliminateDeadCode(ir::Function &f);
 
 // Runs the enabled passes in the fixed pipeline order, verifying the module

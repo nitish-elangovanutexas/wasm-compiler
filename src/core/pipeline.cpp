@@ -14,6 +14,7 @@ const char *name(Pass pass) {
   case Pass::Cse: return "cse";
   case Pass::Licm: return "licm";
   case Pass::Bce: return "bce";
+  case Pass::Frames: return "frames";
   case Pass::Dce: return "dce";
   }
   return "?";
@@ -21,7 +22,7 @@ const char *name(Pass pass) {
 
 std::vector<Pass> allPasses() {
   return {Pass::Inline, Pass::Promote, Pass::ConstFold, Pass::Cse,
-          Pass::Licm,   Pass::Bce,     Pass::Dce};
+          Pass::Licm,   Pass::Bce,     Pass::Frames,    Pass::Dce};
 }
 
 std::optional<std::vector<Pass>> parsePasses(std::string_view list) {
@@ -53,12 +54,15 @@ std::string optimize(ir::Module &m, const std::vector<Pass> &enabled) {
   // up last.
   static constexpr Pass order[] = {
       Pass::Inline, Pass::Promote,   Pass::ConstFold, Pass::Cse, Pass::Licm,
-      Pass::ConstFold, Pass::Cse,    Pass::Bce,       Pass::Dce};
+      Pass::ConstFold, Pass::Cse,    Pass::Bce,       Pass::Frames,
+      Pass::Dce};
   for (Pass pass : order) {
     if (std::find(enabled.begin(), enabled.end(), pass) == enabled.end())
       continue;
     if (pass == Pass::Inline) {
       inlineCalls(m);
+    } else if (pass == Pass::Frames) {
+      reduceFrameChecks(m);
     } else {
       for (auto &f : m.functions) {
         switch (pass) {
@@ -68,7 +72,8 @@ std::string optimize(ir::Module &m, const std::vector<Pass> &enabled) {
         case Pass::Licm: hoistLoopInvariants(*f); break;
         case Pass::Bce: eliminateBoundsChecks(*f); break;
         case Pass::Dce: eliminateDeadCode(*f); break;
-        case Pass::Inline: break;
+        case Pass::Inline:
+        case Pass::Frames: break; // Work on the whole module.
         }
       }
     }

@@ -11,6 +11,7 @@
 #include <unordered_map>
 #include <unordered_set>
 
+#include "core/callgraph.h"
 #include "core/passes.h"
 
 namespace wc {
@@ -25,68 +26,6 @@ constexpr std::size_t kMaxCalleeInstructions = 60;
 constexpr std::size_t kMaxCallerInstructions = 4000;
 constexpr std::uint64_t kMaxCalleeSlotWords = 64;
 constexpr std::uint64_t kMaxAddedSlotWords = 512;
-
-std::vector<std::size_t> callees(const ir::Function &f) {
-  std::vector<std::size_t> result;
-  for (const auto &b : f.blocks)
-    for (const auto &i : b->instrs)
-      if (i->op == Opcode::Call)
-        result.push_back(i->index);
-  return result;
-}
-
-// Functions that can reach themselves through calls.
-std::vector<bool> recursiveFunctions(const ir::Module &m) {
-  std::size_t n = m.functions.size();
-  std::vector<std::vector<std::size_t>> edges(n);
-  for (std::size_t i = 0; i < n; ++i)
-    edges[i] = callees(*m.functions[i]);
-  std::vector<bool> recursive(n, false);
-  for (std::size_t start = 0; start < n; ++start) {
-    std::vector<bool> seen(n, false);
-    std::vector<std::size_t> work = edges[start];
-    while (!work.empty() && !recursive[start]) {
-      std::size_t f = work.back();
-      work.pop_back();
-      if (f == start)
-        recursive[start] = true;
-      if (seen[f])
-        continue;
-      seen[f] = true;
-      work.insert(work.end(), edges[f].begin(), edges[f].end());
-    }
-  }
-  return recursive;
-}
-
-// Callees before callers, so that a callee is in its final form when copied.
-std::vector<std::size_t> bottomUpOrder(const ir::Module &m) {
-  std::size_t n = m.functions.size();
-  std::vector<std::size_t> order;
-  std::vector<bool> seen(n, false);
-  for (std::size_t root = 0; root < n; ++root) {
-    if (seen[root])
-      continue;
-    seen[root] = true;
-    std::vector<std::pair<std::size_t, std::vector<std::size_t>>> stack;
-    stack.push_back({root, callees(*m.functions[root])});
-    while (!stack.empty()) {
-      auto &[f, pending] = stack.back();
-      if (pending.empty()) {
-        order.push_back(f);
-        stack.pop_back();
-        continue;
-      }
-      std::size_t next = pending.back();
-      pending.pop_back();
-      if (!seen[next]) {
-        seen[next] = true;
-        stack.push_back({next, callees(*m.functions[next])});
-      }
-    }
-  }
-  return order;
-}
 
 std::uint64_t slotWords(const ir::Function &f) {
   std::uint64_t words = 0;
@@ -201,9 +140,9 @@ void inlineCall(ir::Function &caller, Instr *call, const ir::Function &callee) {
 } // namespace
 
 bool inlineCalls(ir::Module &m) {
-  std::vector<bool> recursive = recursiveFunctions(m);
+  std::vector<bool> recursive = ir::recursiveFunctions(m);
   bool changed = false;
-  for (std::size_t index : bottomUpOrder(m)) {
+  for (std::size_t index : ir::bottomUpOrder(m)) {
     ir::Function &caller = *m.functions[index];
     std::uint64_t added = 0;
     // Calls present before inlining; copied bodies are not revisited. They are

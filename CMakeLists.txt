@@ -54,6 +54,8 @@ add_library(wc_core STATIC
   src/core/dominators.cpp
   src/core/dce.cpp
   src/core/bce.cpp
+  src/core/callgraph.cpp
+  src/core/frames.cpp
   src/core/promote.cpp
   src/core/cse.cpp
   src/core/constfold.cpp
@@ -129,7 +131,7 @@ endforeach()
 
 if(WC_LLVM)
   # Every sample program, compiled: each pass alone, none, all, and LLVM -O2.
-  foreach(passes none inline promote constfold cse licm bce dce all)
+  foreach(passes none inline promote constfold cse licm bce frames dce all)
     add_test(NAME native-${passes}
       COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tests/run_golden.py
               --wcc $<TARGET_FILE:wcc> --suite native --passes ${passes})

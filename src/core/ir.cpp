@@ -41,6 +41,7 @@ const char *name(Opcode op) {
   case Opcode::Copy: return "copy";
   case Opcode::Splat: return "splat";
   case Opcode::Enter: return "enter";
+  case Opcode::Check: return "check";
   case Opcode::Leave: return "leave";
   case Opcode::Call: return "call";
   case Opcode::Print: return "print";
@@ -186,6 +187,7 @@ bool mayTrap(const Instr &i) {
              index->intValue < length);
   }
   case Opcode::Enter:
+  case Opcode::Check:
   case Opcode::Call:
     return true;
   default:
@@ -199,6 +201,7 @@ bool hasSideEffects(const Instr &i) {
   case Opcode::Copy:
   case Opcode::Splat:
   case Opcode::Enter:
+  case Opcode::Check:
   case Opcode::Leave:
   case Opcode::Call:
   case Opcode::Print:
@@ -301,6 +304,9 @@ private:
     case Opcode::Leave:
       out_ += " " + std::to_string(i.words);
       break;
+    case Opcode::Check:
+      out_ += " " + std::to_string(i.index) + ", " + std::to_string(i.words);
+      break;
     default: {
       bool first = true;
       for (const Instr *operand : i.operands) {
@@ -325,7 +331,8 @@ private:
       out_ += " : &" + i.type->name;
     // Offset 0 marks an address a pass made up: no source, and it cannot trap.
     if (source_ && i.offset && (i.op == Opcode::SDiv || i.op == Opcode::SRem ||
-                    i.op == Opcode::ElemAddr || i.op == Opcode::Enter)) {
+                    i.op == Opcode::ElemAddr || i.op == Opcode::Enter ||
+                    i.op == Opcode::Check)) {
       LineColumn at = source_->locate(i.offset);
       out_ += " @" + std::to_string(at.line) + ":" + std::to_string(at.column);
     }

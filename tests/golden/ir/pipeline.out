@@ -18,35 +18,27 @@ b1:  ; preds b0 b4
   %6 = lt %4, %1 : bool
   condbr %6, b2, b3
 b2:  ; preds b1
-  enter 1 @10:20
   br b11
 b3:  ; preds b1
   print %5
   ret
 b4:  ; preds b5
-  leave 1
   %7 = add %9, %11 : int
   %8 = add %4, %3 : int
   br b1
 b5:  ; preds b6
   br b4
 b6:  ; preds b7
-  leave 1
   %9 = add %10, %11 : int
-  enter 1 @11:49
   br b5
 b7:  ; preds b8
   br b6
 b8:  ; preds b9
-  leave 1
   %10 = add %5, %2 : int
-  enter 1 @11:37
   br b7
 b9:  ; preds b10
   br b8
 b10:  ; preds b11
-  leave 1
-  enter 1 @11:25
   br b9
 b11:  ; preds b2
   %11 = mul %4, %4 : int
