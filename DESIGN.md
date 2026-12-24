@@ -15,7 +15,7 @@ Types: int, float, bool, fixed-size arrays and structs. Functions, recursion, lo
 | Lexer and hand-written parser | AST with source locations |
 | Name resolution and type checker | Typed AST with clear error messages |
 | Lowering | Own SSA-form intermediate representation |
-| Optimization passes | Constant folding, dead code elimination, common subexpression elimination, inlining, loop-invariant code motion |
+| Optimization passes | Constant folding, dead code elimination, common subexpression elimination, inlining, loop-invariant code motion, slot promotion, bounds-check elimination, recursion-check removal |
 | LLVM backend | Native binary |
 | Own WebAssembly emitter | Wasm module |
 

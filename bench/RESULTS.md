@@ -5,73 +5,179 @@ Do not edit by hand.
 
 ## Machine and method
 
-- CPU: Intel(R) Core(TM) 7 150U, 12 logical processors
-- Kernel: 6.18.58.1-microsoft-standard-WSL2; LLVM 18.1.3
-- Run times are wall clock for the whole process (start-up included, a few ms),
-  7 runs per binary, configurations interleaved round-robin. Speed-ups
-  are ratios of the **best** run of each: the programs are deterministic and CPU
-  bound, so interference only ever adds time. Compile times are medians.
+- CPU: AMD EPYC 9V74 80-Core Processor, 2 logical processors
+- Kernel: 7.0.0-1020-azure
+- LLVM 18.1.3, Node v24.22.3
+- A GitHub-hosted ubuntu-24.04 runner: a shared virtual machine.
+- 7 runs of each configuration, interleaved round-robin. Speed-ups are
+  ratios of the **best** run of each: the programs are deterministic and CPU
+  bound, so interference only ever adds time. "rsd" is the relative standard
+  deviation over the runs. Compile times are medians.
+- Native times are wall clock for the whole process. Wasm times are measured
+  inside Node around compiling, instantiating and running the module, so they
+  exclude Node's start-up (the last table of run times gives the whole process).
 - "LLVM optimisation off" means no LLVM IR passes and code generation at -O0.
-  Every row except the two `llvm-O2` rows is measured that way.
-- This is a laptop CPU with two kinds of core under WSL2, where a process cannot
-  be pinned to a physical core. Treat differences under about 10% as noise; the
-  first table shows how far runs of the same binary spread.
+  Every native row except the two `llvm-O2` rows is built that way. V8 always
+  optimises Wasm in its own way.
 
-## Run time of the unoptimised build
+## Run time without our passes
 
-| program | best s | median s | max s |
-|---|---|---|---|
-| calls | 1.826 | 2.036 | 3.297 |
-| fib | 0.815 | 1.648 | 2.786 |
-| invariant | 0.686 | 1.325 | 2.086 |
-| matmul | 0.588 | 0.827 | 1.291 |
-| nbody | 0.854 | 0.912 | 1.669 |
-| sieve | 0.715 | 0.860 | 0.902 |
+| program | backend | best s | median s | max s | rsd |
+|---|---|---|---|---|---|
+| calls | native | 1.161 | 1.176 | 1.223 | 2% |
+| calls | wasm | 1.902 | 1.951 | 2.141 | 4% |
+| fib | native | 0.563 | 0.588 | 0.617 | 3% |
+| fib | wasm | 0.730 | 0.766 | 0.802 | 3% |
+| invariant | native | 0.501 | 0.513 | 0.533 | 2% |
+| invariant | wasm | 0.867 | 0.886 | 0.923 | 2% |
+| matmul | native | 0.877 | 0.916 | 0.946 | 3% |
+| matmul | wasm | 0.194 | 0.207 | 0.227 | 6% |
+| nbody | native | 0.928 | 0.930 | 1.013 | 3% |
+| nbody | wasm | 1.296 | 1.305 | 1.419 | 3% |
+| sieve | native | 0.466 | 0.471 | 0.497 | 2% |
+| sieve | wasm | 0.843 | 0.852 | 0.857 | 1% |
+| vectors | native | 1.690 | 1.694 | 1.702 | 0% |
+| vectors | wasm | 3.661 | 3.763 | 4.213 | 5% |
 
-## Speed-up from one pass alone (LLVM optimisation off)
+## Native: speed-up from one pass alone (LLVM optimisation off)
 
-Time with no passes divided by time with the one pass. Above 1 is faster.
+Time with no passes divided by time with the pass. Above 1 is faster.
 
-| configuration | calls | fib | invariant | matmul | nbody | sieve | geomean |
-|---|---|---|---|---|---|---|---|
-| inline | 1.05 | 1.02 | 1.01 | 0.94 | 0.96 | 0.98 | 0.99 |
-| constfold | 0.99 | 1.05 | 1.02 | 1.03 | 0.98 | 0.87 | 0.99 |
-| cse | 0.99 | 1.03 | 1.01 | 1.04 | 2.22 | 0.94 | 1.14 |
-| licm | 1.02 | 1.03 | 1.00 | 1.04 | 0.98 | 0.93 | 1.00 |
-| dce | 1.02 | 0.97 | 1.02 | 1.08 | 0.96 | 0.96 | 1.00 |
-| all | 1.09 | 0.93 | 1.02 | 0.99 | 2.22 | 0.94 | 1.13 |
+| configuration | calls | fib | invariant | matmul | nbody | sieve | vectors | geomean |
+|---|---|---|---|---|---|---|---|---|
+| inline | 1.08 | 0.99 | 1.00 | 1.00 | 1.00 | 0.99 | 0.93 | 1.00 |
+| promote | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.15 | 1.02 |
+| constfold | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| cse | 1.00 | 0.99 | 1.01 | 1.00 | 2.24 | 1.00 | 1.00 | 1.12 |
+| licm | 1.00 | 0.98 | 1.02 | 1.00 | 1.00 | 1.00 | 1.01 | 1.00 |
+| bce | 1.00 | 1.00 | 1.04 | 0.97 | 2.13 | 1.01 | 1.00 | 1.12 |
+| frames | 1.50 | 1.00 | 1.01 | 1.00 | 1.00 | 1.00 | 1.05 | 1.07 |
+| dce | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| all | 1.51 | 1.00 | 1.01 | 0.97 | 2.60 | 1.01 | 2.87 | 1.41 |
 
-## Leaving one pass out of the full pipeline
+## Native: leaving one pass out of the full pipeline
 
 Same ratio. A row below `all` shows what that pass contributes.
 
-| configuration | calls | fib | invariant | matmul | nbody | sieve | geomean |
+| configuration | calls | fib | invariant | matmul | nbody | sieve | vectors | geomean |
+|---|---|---|---|---|---|---|---|---|
+| all | 1.51 | 1.00 | 1.01 | 0.97 | 2.60 | 1.01 | 2.87 | 1.41 |
+| all-inline | 1.50 | 1.00 | 1.02 | 0.97 | 2.60 | 1.01 | 1.64 | 1.30 |
+| all-promote | 1.51 | 1.00 | 1.01 | 0.97 | 2.60 | 1.01 | 0.97 | 1.21 |
+| all-constfold | 1.51 | 1.00 | 1.02 | 0.97 | 2.61 | 1.01 | 2.87 | 1.41 |
+| all-cse | 1.51 | 1.00 | 1.03 | 0.97 | 2.14 | 1.01 | 2.87 | 1.38 |
+| all-licm | 1.51 | 1.00 | 1.03 | 0.97 | 2.61 | 1.01 | 2.87 | 1.42 |
+| all-bce | 1.51 | 1.00 | 1.02 | 1.00 | 2.23 | 0.99 | 2.87 | 1.39 |
+| all-frames | 1.08 | 1.00 | 1.03 | 0.97 | 2.61 | 1.01 | 2.10 | 1.29 |
+| all-dce | 1.51 | 1.00 | 1.02 | 0.97 | 2.60 | 1.01 | 2.87 | 1.41 |
+
+## Native: against LLVM -O2
+
+| configuration | calls | fib | invariant | matmul | nbody | sieve | vectors | geomean |
+|---|---|---|---|---|---|---|---|---|
+| all | 1.51 | 1.00 | 1.01 | 0.97 | 2.60 | 1.01 | 2.87 | 1.41 |
+| llvm-O2 | 1.57 | 1.45 | 3.12 | 8.83 | 3.53 | 2.49 | 19.15 | 3.76 |
+| all+llvm-O2 | 1.57 | 1.45 | 3.14 | 8.98 | 3.51 | 2.83 | 19.17 | 3.84 |
+
+## Wasm: speed-up from one pass alone, default Node
+
+Over Wasm with no passes.
+
+| configuration | calls | fib | invariant | matmul | nbody | sieve | vectors | geomean |
+|---|---|---|---|---|---|---|---|---|
+| inline | 1.42 | 1.08 | 0.98 | 1.00 | 1.00 | 1.01 | 1.11 | 1.08 |
+| promote | 1.00 | 0.99 | 0.99 | 1.01 | 1.00 | 0.99 | 1.70 | 1.08 |
+| constfold | 1.01 | 0.99 | 1.20 | 0.99 | 1.00 | 1.00 | 1.00 | 1.02 |
+| cse | 1.00 | 0.99 | 1.33 | 0.95 | 1.70 | 0.99 | 1.00 | 1.11 |
+| licm | 1.01 | 0.97 | 1.17 | 0.98 | 1.00 | 0.99 | 0.96 | 1.01 |
+| bce | 1.01 | 0.98 | 1.18 | 1.08 | 1.40 | 1.20 | 0.99 | 1.11 |
+| frames | 1.64 | 0.99 | 1.01 | 0.98 | 1.00 | 1.00 | 1.12 | 1.09 |
+| dce | 1.01 | 0.99 | 1.00 | 0.99 | 1.00 | 1.00 | 0.98 | 0.99 |
+| all | 2.38 | 0.99 | 1.58 | 1.11 | 1.72 | 1.17 | 9.09 | 1.86 |
+
+## Wasm: leaving one pass out, default Node
+
+| configuration | calls | fib | invariant | matmul | nbody | sieve | vectors | geomean |
+|---|---|---|---|---|---|---|---|---|
+| all | 2.38 | 0.99 | 1.58 | 1.11 | 1.72 | 1.17 | 9.09 | 1.86 |
+| all-inline | 1.63 | 1.00 | 1.59 | 1.13 | 1.72 | 1.12 | 2.16 | 1.43 |
+| all-promote | 2.38 | 1.00 | 1.59 | 1.14 | 1.71 | 1.11 | 1.24 | 1.39 |
+| all-constfold | 2.38 | 1.00 | 1.57 | 1.12 | 1.73 | 1.19 | 9.12 | 1.86 |
+| all-cse | 2.38 | 0.99 | 1.51 | 1.13 | 1.41 | 1.11 | 9.13 | 1.79 |
+| all-licm | 2.38 | 1.11 | 1.57 | 1.15 | 1.72 | 1.12 | 9.11 | 1.88 |
+| all-bce | 2.39 | 0.97 | 1.55 | 1.00 | 1.70 | 0.99 | 9.11 | 1.78 |
+| all-frames | 1.42 | 0.98 | 1.62 | 1.13 | 1.72 | 1.14 | 3.67 | 1.52 |
+| all-dce | 2.39 | 0.99 | 1.59 | 1.14 | 1.72 | 1.21 | 9.14 | 1.87 |
+
+## Wasm: our passes under each V8 compiler
+
+Speed-up of all passes over none, with the same Node option.
+
+| V8 | calls | fib | invariant | matmul | nbody | sieve | vectors | geomean |
+|---|---|---|---|---|---|---|---|---|
+| default | 2.38 | 0.99 | 1.58 | 1.11 | 1.72 | 1.17 | 9.09 | 1.86 |
+| Liftoff only | 3.09 | 1.01 | 1.62 | 1.19 | 1.81 | 1.15 | 13.20 | 2.07 |
+| TurboFan only | 1.06 | 1.00 | 1.11 | 1.13 | 1.03 | 1.01 | 27.40 | 1.68 |
+
+## All backends with all passes, seconds (best)
+
+| build | calls | fib | invariant | matmul | nbody | sieve | vectors |
 |---|---|---|---|---|---|---|---|
-| all | 1.09 | 0.93 | 1.02 | 0.99 | 2.22 | 0.94 | 1.13 |
-| all-inline | 1.00 | 0.97 | 1.03 | 1.07 | 2.15 | 0.94 | 1.14 |
-| all-constfold | 1.10 | 0.92 | 1.03 | 1.05 | 2.19 | 0.93 | 1.14 |
-| all-cse | 1.07 | 0.93 | 1.04 | 1.07 | 0.93 | 0.95 | 1.00 |
-| all-licm | 1.04 | 0.84 | 1.04 | 1.02 | 2.27 | 0.96 | 1.12 |
-| all-dce | 1.06 | 0.89 | 1.06 | 1.03 | 2.24 | 0.98 | 1.14 |
+| native | 0.770 | 0.562 | 0.493 | 0.904 | 0.357 | 0.461 | 0.588 |
+| native + LLVM -O2 | 0.740 | 0.387 | 0.159 | 0.098 | 0.264 | 0.165 | 0.088 |
+| Wasm, default Node | 0.799 | 0.739 | 0.547 | 0.175 | 0.752 | 0.720 | 0.403 |
+| Wasm, TurboFan only | 0.659 | 0.565 | 0.321 | 0.173 | 0.327 | 0.315 | 0.111 |
+| Wasm, whole Node process | 0.864 | 0.805 | 0.614 | 0.243 | 0.815 | 0.782 | 0.465 |
 
-## Against LLVM -O2
+## Before and after the later optimisation work (native)
 
-| configuration | calls | fib | invariant | matmul | nbody | sieve | geomean |
+"before" is the compiler at the end of the native backend milestone, with all
+its passes (inline, constfold, cse, licm, dce). "after" adds promote, bce and
+frames. Both with LLVM optimisation off.
+
+| program | before s | after s | speed-up |
+|---|---|---|---|
+| calls | 1.078 | 0.770 | 1.40 |
+| fib | 0.563 | 0.562 | 1.00 |
+| invariant | 0.490 | 0.493 | 0.99 |
+| matmul | 0.875 | 0.904 | 0.97 |
+| nbody | 0.414 | 0.357 | 1.16 |
+| sieve | 0.467 | 0.461 | 1.01 |
+| vectors | 1.852 | 0.588 | 3.15 |
+| geomean |  |  | 1.26 |
+
+## Interpreter, before and after it stopped using the host stack
+
+Smaller programs than the others (`bench/interp/`).
+
+| program |  | best s | median s | max s | rsd |
+|---|---|---|---|---|---|
+| fib | before | 0.241 | 0.242 | 0.248 | 1% |
+| fib | after | 0.465 | 0.467 | 0.468 | 0% |
+| matmul | before | 0.226 | 0.227 | 0.230 | 1% |
+| matmul | after | 0.599 | 0.617 | 0.637 | 2% |
+| sieve | before | 0.205 | 0.206 | 0.210 | 1% |
+| sieve | after | 0.458 | 0.465 | 0.472 | 1% |
+
+## Compile time in milliseconds (median)
+
+`build`: source to native executable, with linking. `ir`: front end, lowering
+and our passes. `wasm`: source to `.wasm` file. All include process start.
+
+| passes | measure | calls | fib | invariant | matmul | nbody | sieve | vectors |
+|---|---|---|---|---|---|---|---|---|
+| none | ir | 11.4 | 12.3 | 12.8 | 11.4 | 10.9 | 10.4 | 12.5 |
+| all | ir | 11.5 | 12.6 | 13.2 | 11.5 | 12.1 | 10.7 | 13.0 |
+| none | wasm | 11.5 | 12.8 | 13.3 | 12.1 | 10.8 | 11.0 | 12.6 |
+| all | wasm | 11.6 | 12.6 | 13.3 | 11.8 | 11.5 | 11.1 | 13.7 |
+| none | build | 61.4 | 64.9 | 66.7 | 63.8 | 62.8 | 59.3 | 63.1 |
+| all | build | 60.4 | 64.5 | 67.3 | 62.6 | 63.3 | 59.0 | 62.5 |
+| llvm-O2 | build | 66.7 | 70.8 | 75.3 | 75.3 | 80.2 | 64.7 | 68.5 |
+| all+llvm-O2 | build | 65.1 | 68.1 | 76.0 | 73.4 | 80.0 | 64.9 | 67.0 |
+
+## Wasm module size in bytes
+
+| passes | calls | fib | invariant | matmul | nbody | sieve | vectors |
 |---|---|---|---|---|---|---|---|
-| all | 1.09 | 0.93 | 1.02 | 0.99 | 2.22 | 0.94 | 1.13 |
-| llvm-O2 | 2.67 | 1.17 | 7.87 | 11.04 | 3.99 | 2.47 | 3.73 |
-| all+llvm-O2 | 2.73 | 1.11 | 7.29 | 11.25 | 4.02 | 2.53 | 3.69 |
-
-## Compile time in milliseconds
-
-`build` is source to executable, including linking. `ir` is front end,
-lowering and our passes only (`--emit-ir`). Both include process start.
-
-| configuration | measure | calls | fib | invariant | matmul | nbody | sieve |
-|---|---|---|---|---|---|---|---|
-| none | build | 172.2 | 541.2 | 326.5 | 518.9 | 206.9 | 265.6 |
-| none | ir | 7.7 | 21.7 | 16.2 | 47.8 | 9.5 | 16.4 |
-| all | build | 203.8 | 192.9 | 369.4 | 623.9 | 209.2 | 222.8 |
-| all | ir | 8.2 | 8.1 | 23.2 | 40.1 | 9.8 | 10.1 |
-| llvm-O2 | build | 219.3 | 193.5 | 333.1 | 271.8 | 252.2 | 291.8 |
-| all+llvm-O2 | build | 290.1 | 203.8 | 571.5 | 235.0 | 233.0 | 281.5 |
+| none | 560 | 468 | 681 | 1291 | 1598 | 591 | 1493 |
+| all | 414 | 468 | 558 | 1040 | 1040 | 541 | 868 |
