@@ -87,8 +87,9 @@ gh workflow run differential
 ## Status
 
 All three milestones are done: front end and interpreter; IR, passes, native
-backend; Wasm emitter, playground, benchmarks. GitHub Pages is set up in
-`.github/workflows/pages.yml` but off until the repository is public.
+backend; Wasm emitter, playground, benchmarks. The playground is live at
+https://nitish-elangovanutexas.github.io/wasm-compiler/; `pages.yml` deploys it
+on each push to `main` and tests the live page.
 
 CI (`.github/workflows/ci.yml`): GCC (with a 5000-program Wasm differential run),
 Clang, ASan/UBSan with a 60 s fuzz run, and the playground in Chrome. Check with

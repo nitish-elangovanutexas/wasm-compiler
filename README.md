@@ -5,6 +5,8 @@ intermediate representation and optimization passes, a native backend through
 LLVM, a WebAssembly backend written from scratch, and a playground that runs the
 whole compiler in the browser.
 
+**[Try it in your browser](https://nitish-elangovanutexas.github.io/wasm-compiler/)**
+
 ![The playground: a program on the left, and on the right the IR after
 bounds-check elimination, with the changed line highlighted](docs/playground.png)
 
@@ -192,8 +194,9 @@ cmake --build build-web
 python3 -m http.server -d build-web/site      # then open localhost:8000
 ```
 
-`.github/workflows/pages.yml` publishes it to GitHub Pages once enabled; the
-commands are at the top of that file.
+`.github/workflows/pages.yml` publishes it to
+[GitHub Pages](https://nitish-elangovanutexas.github.io/wasm-compiler/) on every
+push to `main`, then tests the live page in Chrome.
 
 ## Limitations
 
