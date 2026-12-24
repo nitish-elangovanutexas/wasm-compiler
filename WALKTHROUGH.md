@@ -6,12 +6,14 @@ How the compiler works, why it works that way, and what went wrong on the way.
 ## The path of a program
 
 ```
-source ─ lexer ─ parser ─ checker ─┬─ interpreter            (oracle)
-                                   └─ lower ─ SSA IR ─ passes ─ LLVM ─ executable
+source ─ lexer ─ parser ─ checker ─┬─ interpreter                    (oracle)
+                                   └─ lower ─ SSA IR ─ passes ─┬─ LLVM ─ executable
+                                                               └─ Wasm emitter ─ .wasm
 ```
 
-Everything left of "LLVM" is in `src/core/` and depends on neither LLVM nor the
-operating system.
+The front end, interpreter, IR and passes are in `src/core/`, the Wasm emitter in
+`src/wasm/`. Neither depends on LLVM or the operating system, so Emscripten can
+build them for the playground.
 
 ## Design decisions
 
@@ -51,8 +53,8 @@ with a struct literal and needs a context flag in the parser.
 task is a syntax node plus how far it has got; values, storage addresses and
 frames have stacks of their own. Program recursion is bounded by memory, not by
 the host stack, which matters in a browser. The first version recursed in C++ and
-needed a 2 GiB thread; it was easier to read, and about twice as fast (measured
-on `fib`, `sieve` and `matmul` when it was replaced). The rewrite was checked
+needed a 2 GiB thread; it was easier to read, and 1.9 to 2.7 times as fast
+(`fib`, `sieve` and `matmul`, `bench/RESULTS.md`). The rewrite was checked
 against it on 20000 random programs and every sample program, with no
 difference. *Rejected:* a bytecode VM, which would be a second compiler needing
 its own oracle.
@@ -88,11 +90,57 @@ use, types, and that `enter`/`leave` nest on every path.
 **The backend emits no undefined behaviour** (`src/llvm/backend.cpp`), so LLVM's
 own optimiser can be run on it unchanged.
 
+**Aggregates that are only taken apart become SSA values** (`promote.cpp`). A
+slot whose every access is a field or a constant index is split into its words,
+which then get phis at dominance frontiers like any variable. Around a call or a
+whole-array fill the words are written back and read again. *Rejected:* promoting
+during lowering, which would have to know before lowering a function how every
+slot is used.
+
+**Bounds checks are removed by proof, and marked** (`bce.cpp`). An interval
+analysis over SSA values, narrowed by the conditions on the way to each index,
+sets `proven` on an `elem.addr`. The instruction stays; only its check goes.
+`licm` still will not move it, because the proof depends on where it is: hoisted
+above its guard it could read outside the array. *Rejected:* versioning loops
+with a range test up front, which copies code to handle cases this analysis
+mostly proves outright.
+
+**Recursion bookkeeping is removed only when unobservable** (`frames.cpp`). For
+functions that are not recursive, the deepest the counters can be on entry is
+known statically. A check that cannot fail is deleted; counter updates are kept
+only around calls whose callee reads them; the rest becomes a `check` that traps
+exactly as the `enter` did. *Rejected:* dropping the limits for optimized code.
+They are part of the language.
+
+**Wasm control flow comes from the dominator tree** (`src/wasm/emit.cpp`,
+following N. Ramsey's "Beyond Relooper"). A loop header opens a `loop`, a block
+with several forward predecessors is placed after a `block`, and every edge
+becomes a `br` or falls into the code it dominates. *Rejected:* keeping the
+source's structure through the IR, which every pass would have to preserve, and
+a dispatch loop with a block number, which is short but hides every loop from the
+engine's optimizer.
+
+**Wasm locals only where needed.** A value used once, in its own block, that
+cannot trap is computed on the operand stack at its use. Fewer locals also means
+smaller engine frames, which matters for deep recursion. A value that can trap
+stays where it was, or a print could overtake its trap.
+
+**Aggregates live on a stack in linear memory; scalars in locals.** A global
+stack pointer grows from address 0 and `memory.grow` provides more. *Rejected:*
+Wasm GC structs and arrays, which would give value types reference semantics to
+undo.
+
+**The playground runs programs in a second worker** (`web/app.js`). Compiling as
+you type stays responsive while a program loops, and Stop is just ending that
+worker. When a program's recursion is deeper than the browser's Wasm stack, the
+worker runs it again in the interpreter, which keeps frames on the heap. The
+output is the same by construction, which is what the specification is for.
+
 ## Bugs that happened
 
 Only real ones. Differential testing has so far found **no mismatch** between the
-interpreter and compiled code; the bugs below are in the tooling, the tests and
-the compiler's own robustness.
+interpreter and compiled code, native or Wasm; the bugs below are in the tooling,
+the tests and the compiler's own robustness.
 
 ### 1. Random programs differed between compilers
 
@@ -125,3 +173,25 @@ the compiler's own robustness.
 - **Cause:** every block still open fails on the same token during recovery.
 - **Fix:** `Diagnostics::error` drops a repeat of the previous message at the same
   position.
+
+### 4. A browser test passed without testing anything
+
+- **Repro:** the first version of the deep-recursion case in
+  `tests/web/browser_test.mjs`, meant to exhaust Chrome's stack and reach the
+  interpreter fallback, finished in 1.4 ms with no fallback. All checks passed.
+- **Cause:** its sixty locals were `n * k`, which the emitter computes where they
+  are used, after the recursive call. Nothing lived across the call, so frames
+  were tiny.
+- **Fix:** the locals are now divisions that could trap, so they must be computed
+  before the call, and the test fails unless the page says it used the
+  interpreter.
+
+### 5. The bounds-check pass missed the commonest guard
+
+- **Repro:** `if (n >= 0 && n < 9) { a[n] = 1; }` kept its check
+  (`tests/golden/ir/bce.wc`).
+- **Cause:** facts from a condition were only used when both sides were defined
+  in a dominating block. A constant defined next to the comparison did not
+  qualify.
+- **Fix:** constants are available everywhere (`bce.cpp`). A missed proof costs
+  speed, not correctness, so only a golden test of the IR could see it.
