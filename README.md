@@ -217,3 +217,7 @@ commands are at the top of that file.
 
 [DESIGN.md](DESIGN.md) is the plan, [WALKTHROUGH.md](WALKTHROUGH.md) records
 design decisions and the bugs that happened.
+
+## License
+
+[MIT](LICENSE)
