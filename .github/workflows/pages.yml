@@ -34,6 +34,8 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-24.04
+    outputs:
+      url: ${{ steps.deployment.outputs.page_url }}
     permissions:
       pages: write
       id-token: write
@@ -43,3 +45,28 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # The published page, in Chrome, against what the native compiler prints.
+  check:
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Build the native compiler to compare with
+        run: |
+          cmake -S . -B build -DWC_LLVM=OFF
+          cmake --build build --target wcc -j "$(nproc)"
+      - name: Test the live playground
+        run: |
+          node tests/web/browser_test.mjs --site web --wcc build/wcc \
+            --url "${{ needs.deploy.outputs.url }}" --screenshots shots
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: live-screenshots
+          path: shots
+          if-no-files-found: ignore

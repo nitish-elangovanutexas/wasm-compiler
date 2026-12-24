@@ -4,6 +4,9 @@
 //
 //   node browser_test.mjs --site build-web/site --wcc build/wcc
 //                         [--chrome google-chrome] [--screenshots DIR]
+//
+// With --url the deployed page at that address is tested instead of a local
+// server, and --site names the source folder `web`, for the examples it has.
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -44,7 +47,7 @@ const server = createServer((request, response) => {
   response.end(readFileSync(file));
 });
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
-const base = `http://127.0.0.1:${server.address().port}/wasm-compiler/`;
+const base = options.url ?? `http://127.0.0.1:${server.address().port}/wasm-compiler/`;
 
 // ---- The browser ----
 
