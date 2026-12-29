@@ -187,7 +187,7 @@ if(WC_LLVM)
       COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tests/run_golden.py
               --wcc $<TARGET_FILE:wcc> --suite native --passes ${passes})
   endforeach()
-  # A short differential run; see CLAUDE.md for long ones.
+  # A short differential run.
   add_test(NAME differential
     COMMAND wc_difftest --seed 1 --count 60 --full --target native
             --keep ${CMAKE_BINARY_DIR})
