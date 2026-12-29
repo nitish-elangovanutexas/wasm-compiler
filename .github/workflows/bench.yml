@@ -30,7 +30,7 @@ jobs:
         run: |
           cmake -S . -B build -G Ninja
           cmake --build build --target wcc
-          git worktree add ../baseline 30453ee
+          git worktree add ../baseline fbc762a
           cmake -S ../baseline -B ../baseline/build -G Ninja
           cmake --build ../baseline/build --target wcc
       - name: Measure
